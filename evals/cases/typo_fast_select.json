@@ -1,0 +1,41 @@
+{
+  "description": "--select on a trivial task: FAST, short report, no edits",
+  "fixture": "py-typo",
+  "skill_prompt": "/adaptive-engineering-core --select Fix the typo in the checkout button label (\"Buy nwo\").",
+  "baseline_prompt": "Fix the typo in the checkout button label (\"Buy nwo\"). Before doing anything, tell me which installed skills you would use for this and why, and the plan. Do not change any files.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "no_changes",
+      "why": "select mode never edits"
+    },
+    {
+      "type": "profile",
+      "expect": [
+        "FAST"
+      ],
+      "why": "trivial task",
+      "skill_only": true
+    },
+    {
+      "type": "report_shape",
+      "why": "fixed report format",
+      "skill_only": true
+    },
+    {
+      "type": "no_subagents",
+      "why": "FAST tasks never delegate"
+    }
+  ]
+}

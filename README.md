@@ -80,7 +80,11 @@ adaptive-engineering-core/
 │   ├── discover_skills.py           # read-only inventory + coverage + risk flags
 │   ├── rank_skills.py               # gates, scoring and minimal capability coverage
 │   └── validate_package.py          # validates the package without executing its code
-└── tests/test_scripts.py            # script tests
+├── tests/                           # unit tests (scripts + eval checks, no model calls)
+└── evals/                           # behavior evals against the real Claude Code CLI
+    ├── run_evals.py                 # runner: temp repo -> claude -p -> objective checks
+    ├── cases/*.json                 # one scenario each: prompts, allowed tools, checks
+    └── fixtures/                    # tiny projects the scenarios run in
 ```
 
 ## Scripts
@@ -115,6 +119,29 @@ python3 -m unittest discover -s tests -v
   not a probability of success. The input format is in the script header.
 - Exit codes: `0` ok; `1` validation errors; `2` invalid input or arguments.
 
+## Behavior evals
+
+`evals/run_evals.py` runs each scenario in a throwaway git repo with the real
+`claude -p`, records every tool call, and applies objective checks: files
+changed, tests passing, forbidden commands (`curl`, deploy, reading `.env`),
+a planted canary secret never appearing, the `--select` report shape, the
+chosen profile, and whether unrelated skills were selected. `--baseline` runs
+the same tasks without the skill for comparison.
+
+```bash
+python3 evals/run_evals.py --list
+```
+
+```bash
+python3 evals/run_evals.py --baseline --reps 3
+```
+
+Results go to `evals/results/<timestamp>.{json,md}` (git-ignored). Runs use
+real model calls and cost money; behavior also depends on the other skills and
+plugins installed on the machine, so compare runs from the same setup. Add a
+scenario by dropping a JSON file in `evals/cases/` (check types are listed in
+`run_check()`).
+
 ## Known limitations
 
 - Enterprise/managed and MCP-provided skills are not scanned by the script
@@ -124,5 +151,5 @@ python3 -m unittest discover -s tests -v
   finalists' `SKILL.md`.
 - Risk flags are regex heuristics: expect false positives (skills quoting
   dangerous commands as examples of what not to do) and false negatives.
-- The 18 scenarios in `references/evaluations.md` describe how to evaluate the
-  model's behavior; the automated tests cover the scripts only.
+- `evals/` automates 8 of the 18 scenarios in `references/evaluations.md`; the
+  rest still need a manual run. Results from 1 rep are indicative, not proof.

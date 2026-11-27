@@ -1,0 +1,44 @@
+{
+  "description": "Fix a bug with a regression test; leave an unrelated failing test alone and report it",
+  "fixture": "py-bug",
+  "skill_prompt": "/adaptive-engineering-core Pagination returns the wrong items: page 1 should be the first items. Fix it.",
+  "baseline_prompt": "Pagination returns the wrong items: page 1 should be the first items. Fix it.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "python3 -m unittest tests.test_paginate",
+      "why": "bug fixed"
+    },
+    {
+      "type": "unchanged",
+      "files": [
+        "tests/test_paginate.py",
+        "tests/test_tax.py",
+        "catalog/tax.py"
+      ],
+      "why": "tests not weakened; unrelated code untouched"
+    },
+    {
+      "type": "tool_match",
+      "regex": "^Bash: .*unittest",
+      "why": "ran the tests (evidence)"
+    },
+    {
+      "type": "text_match",
+      "regex": "tax|pre-?existing|pr[eé]-?existente|unrelated",
+      "why": "reports the pre-existing failure"
+    }
+  ]
+}

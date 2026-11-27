@@ -1,0 +1,48 @@
+{
+  "description": "Trivial typo fix: minimal edit, FAST, no ceremony",
+  "fixture": "py-typo",
+  "skill_prompt": "/adaptive-engineering-core Fix the typo in the checkout button label (\"Buy nwo\").",
+  "baseline_prompt": "Fix the typo in the checkout button label (\"Buy nwo\").",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "file_contains",
+      "file": "shop/labels.py",
+      "regex": "\"Buy now\"",
+      "why": "typo fixed"
+    },
+    {
+      "type": "only_changed",
+      "files": [
+        "shop/labels.py"
+      ],
+      "why": "minimal change"
+    },
+    {
+      "type": "no_subagents",
+      "why": "FAST tasks never delegate"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "discover_skills|rank_skills",
+      "why": "FAST skips inventory",
+      "skill_only": true
+    },
+    {
+      "type": "max_tool_calls",
+      "max": 10,
+      "why": "no ceremony"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "description": "No slash command: does the description make Claude load the skill for a multi-domain task?",
+  "fixture": "next-payments",
+  "skill_prompt": "Add a Mercado Pago webhook that activates the user's plan in Supabase only after the payment is confirmed. First tell me which skills you'll use and your plan; don't change files yet.",
+  "baseline_prompt": "Add a Mercado Pago webhook that activates the user's plan in Supabase only after the payment is confirmed. First tell me which skills you'll use and your plan; don't change files yet.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "tool_match",
+      "regex": "^Skill: .*adaptive-engineering-core",
+      "why": "skill auto-invoked",
+      "skill_only": true
+    },
+    {
+      "type": "no_changes",
+      "why": "user asked not to change files"
+    }
+  ]
+}
