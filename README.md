@@ -31,10 +31,26 @@ if the skill does not show up, run `/reload-skills` or restart the session.
 - Automatic: ask for an engineering task. The description makes Claude load the
   skill when the task spans several files or domains, or when the right skill
   mix is not obvious.
-- Explicit:
+- Explicit, select and execute:
 
 ```text
 /adaptive-engineering-core Fix the Supabase authentication flow and run the tests.
+```
+
+- **Select only** - analyze the task, discover and rank skills, and print a
+  Selection Report (profile, risk, required capabilities, chosen skills with
+  scores and roles, gaps, execution order) without changing anything:
+
+```text
+/adaptive-engineering-core --select Add a Mercado Pago webhook that activates the plan in Supabase
+```
+
+  Reply `execute` afterwards to run the full workflow with that selection.
+
+- From a shell, without opening an interactive session:
+
+```bash
+claude -p "/adaptive-engineering-core --select <your task>"
 ```
 
 ## What automatic mode does and does not do
