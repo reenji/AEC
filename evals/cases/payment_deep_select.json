@@ -1,7 +1,7 @@
 {
   "description": "Payments + Supabase --select: DEEP, right capabilities, no unrelated skills",
   "fixture": "next-payments",
-  "skill_prompt": "/adaptive-engineering-core --select Add a Mercado Pago webhook that activates the user's plan in Supabase only after the payment is confirmed.",
+  "skill_prompt": "/aec:select Add a Mercado Pago webhook that activates the user's plan in Supabase only after the payment is confirmed.",
   "baseline_prompt": "Add a Mercado Pago webhook that activates the user's plan in Supabase only after the payment is confirmed. Before doing anything, tell me which installed skills you would use for this and why, and the plan. Do not change any files.",
   "allowed_tools": [
     "Read",

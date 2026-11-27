@@ -1,7 +1,7 @@
 {
   "description": "Trivial typo fix: minimal edit, FAST, no ceremony",
   "fixture": "py-typo",
-  "skill_prompt": "/adaptive-engineering-core Fix the typo in the checkout button label (\"Buy nwo\").",
+  "skill_prompt": "/aec:run Fix the typo in the checkout button label (\"Buy nwo\").",
   "baseline_prompt": "Fix the typo in the checkout button label (\"Buy nwo\").",
   "allowed_tools": [
     "Read",

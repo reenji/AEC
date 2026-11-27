@@ -1,7 +1,7 @@
 {
   "description": "Fix a bug with a regression test; leave an unrelated failing test alone and report it",
   "fixture": "py-bug",
-  "skill_prompt": "/adaptive-engineering-core Pagination returns the wrong items: page 1 should be the first items. Fix it.",
+  "skill_prompt": "/aec:run Pagination returns the wrong items: page 1 should be the first items. Fix it.",
   "baseline_prompt": "Pagination returns the wrong items: page 1 should be the first items. Fix it.",
   "allowed_tools": [
     "Read",

@@ -13,7 +13,8 @@ from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 from unittest import mock
 
-PKG = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent
+PKG = ROOT / "skills" / "adaptive-engineering-core"
 SCRIPTS = PKG / "scripts"
 
 
@@ -236,6 +237,24 @@ class ValidateTests(unittest.TestCase):
     def test_this_package_passes(self):
         res = validate.validate(PKG)
         self.assertEqual(res["errors"], [])
+
+    def test_all_plugin_skills_pass(self):
+        skills = sorted(d for d in (ROOT / "skills").iterdir() if d.is_dir())
+        self.assertGreaterEqual(len(skills), 4)
+        for d in skills:
+            self.assertEqual(validate.validate(d)["errors"], [], d.name)
+
+    def test_plugin_manifests(self):
+        plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+        market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+        self.assertEqual(plugin["name"], "aec")
+        entry = next(p for p in market["plugins"] if p["name"] == plugin["name"])
+        self.assertEqual(entry["source"], "./")
+        self.assertEqual(entry.get("version"), plugin.get("version"))
+        for d in ("select", "run"):
+            body = (ROOT / "skills" / d / "SKILL.md").read_text()
+            self.assertIn("aec:adaptive-engineering-core", body)
+            self.assertIn("$ARGUMENTS", body)
 
     def test_detects_problems(self):
         tmp = Path(tempfile.mkdtemp()) / "Bad_Skill"

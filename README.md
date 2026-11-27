@@ -10,47 +10,47 @@ with depth proportional to risk (FAST / STANDARD / DEEP profiles, risk levels R0
 
 ## Installation
 
-Personal (all projects):
-
-```bash
-mkdir -p ~/.claude/skills && cp -r adaptive-engineering-core ~/.claude/skills/
-```
-
-Single project (versioned with the repository):
-
-```bash
-mkdir -p .claude/skills && cp -r adaptive-engineering-core .claude/skills/
-```
-
-If a folder with that name already exists at the destination, `cp` merges into
-it: back up or remove the old version first. Claude Code picks up edits live;
-if the skill does not show up, run `/reload-skills` or restart the session.
-
-## Usage
-
-- Automatic: ask for an engineering task. The description makes Claude load the
-  skill when the task spans several files or domains, or when the right skill
-  mix is not obvious.
-- Explicit, select and execute:
+As a plugin (recommended - gives the short commands). Inside Claude Code:
 
 ```text
-/adaptive-engineering-core Fix the Supabase authentication flow and run the tests.
+/plugin install aec --marketplace reenji/AEC
 ```
 
-- **Select only** - analyze the task, discover and rank skills, and print a
-  Selection Report (profile, risk, required capabilities, chosen skills with
-  scores and roles, gaps, execution order) without changing anything:
+Or in two steps (also from a shell with `claude plugin ...`):
 
 ```text
-/adaptive-engineering-core --select Add a Mercado Pago webhook that activates the plan in Supabase
+/plugin marketplace add reenji/AEC
+/plugin install aec@reenji
 ```
 
-  Reply `execute` afterwards to run the full workflow with that selection.
+Update later with `/plugin marketplace update reenji`, then `/reload-plugins`.
+If the repository is private, the machine needs Git access to it.
 
-- From a shell, without opening an interactive session:
+Without the plugin system, copy only the core skill (no short commands; invoke
+it as `/adaptive-engineering-core`):
 
 ```bash
-claude -p "/adaptive-engineering-core --select <your task>"
+git clone https://github.com/reenji/AEC.git /tmp/aec && cp -r /tmp/aec/skills/adaptive-engineering-core ~/.claude/skills/
+```
+
+Upgrading from the old layout (repo cloned straight into
+`~/.claude/skills/adaptive-engineering-core`): remove that folder before
+installing the plugin, or the skill loads twice.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/aec:select <task>` | Analyze the task, discover and rank skills, print a Selection Report (profile, risk, capabilities, chosen skills with scores and roles, gaps, execution order). Changes nothing. Reply `execute` to continue. |
+| `/aec:run <task>` | Select, then plan, execute, validate and report. |
+| `/aec:inventory [keywords]` | List installed skills and subagents by source, sources that could not be read, and risk-flagged lines with a verdict. |
+
+The core skill `aec:adaptive-engineering-core` also loads automatically when a
+task spans several files or domains, or when the right skill mix is not obvious.
+From a shell:
+
+```bash
+claude -p "/aec:select <your task>"
 ```
 
 ## What automatic mode does and does not do
@@ -67,38 +67,52 @@ every accessible source, never installing.
 ## Structure
 
 ```text
-adaptive-engineering-core/
-├── SKILL.md                         # orchestrator (loaded when the skill is used)
-├── references/                      # read only when a step needs them
-│   ├── selection-matrix.md          # gates, 0-5 ratings, bands, composition, conflicts
-│   ├── discovery-and-trust.md       # sources, progressive discovery, trust review
-│   ├── safety-boundaries.md         # R0-R4 and operations that require authorization
-│   ├── execution-protocol.md        # recon, validation per change type, recovery, quality gate, memory
-│   ├── agent-patterns.md            # when and how to delegate to subagents
-│   └── evaluations.md               # 18 scenarios for evaluating behavior
-├── scripts/                         # Python 3 stdlib, no network, no side effects
-│   ├── discover_skills.py           # read-only inventory + coverage + risk flags
-│   ├── rank_skills.py               # gates, scoring and minimal capability coverage
-│   └── validate_package.py          # validates the package without executing its code
-├── tests/                           # unit tests (scripts + eval checks, no model calls)
-└── evals/                           # behavior evals against the real Claude Code CLI
-    ├── run_evals.py                 # runner: temp repo -> claude -p -> objective checks
-    ├── cases/*.json                 # one scenario each: prompts, allowed tools, checks
-    └── fixtures/                    # tiny projects the scenarios run in
+.claude-plugin/
+├── plugin.json                      # plugin "aec"
+└── marketplace.json                 # this repo is also the "reenji" marketplace
+skills/
+├── adaptive-engineering-core/       # the orchestrator
+│   ├── SKILL.md
+│   ├── references/                  # read only when a step needs them
+│   │   ├── selection-matrix.md      # gates, 0-5 ratings, bands, composition, conflicts
+│   │   ├── discovery-and-trust.md   # sources, progressive discovery, trust review
+│   │   ├── safety-boundaries.md     # R0-R4 and operations that require authorization
+│   │   ├── execution-protocol.md    # recon, validation per change type, recovery, quality gate, memory
+│   │   ├── agent-patterns.md        # when and how to delegate to subagents
+│   │   └── evaluations.md           # 18 scenarios for evaluating behavior
+│   └── scripts/                     # Python 3 stdlib, no network, no side effects
+│       ├── discover_skills.py       # read-only inventory + coverage + risk flags
+│       ├── rank_skills.py           # gates, scoring and minimal capability coverage
+│       └── validate_package.py      # validates a skill without executing its code
+├── select/SKILL.md                  # /aec:select (user-only)
+├── run/SKILL.md                     # /aec:run (user-only)
+└── inventory/SKILL.md               # /aec:inventory (user-only)
+tests/                               # unit tests (scripts, manifests, eval checks; no model calls)
+evals/                               # behavior evals against the real Claude Code CLI
+├── run_evals.py                     # runner: temp repo -> claude -p --plugin-dir -> objective checks
+├── cases/*.json                     # one scenario each: prompts, allowed tools, checks
+└── fixtures/                        # tiny projects the scenarios run in
 ```
+
+The three commands set `disable-model-invocation: true`, so they add nothing to
+the context until you type them.
 
 ## Scripts
 
 ```bash
-python3 scripts/discover_skills.py --query "supabase auth rls" --top 10
+python3 skills/adaptive-engineering-core/scripts/discover_skills.py --query "supabase auth rls" --top 10
 ```
 
 ```bash
-python3 scripts/rank_skills.py candidates.json
+python3 skills/adaptive-engineering-core/scripts/rank_skills.py candidates.json
 ```
 
 ```bash
-python3 scripts/validate_package.py
+claude plugin validate .
+```
+
+```bash
+python3 skills/adaptive-engineering-core/scripts/validate_package.py skills/adaptive-engineering-core
 ```
 
 ```bash
@@ -124,7 +138,7 @@ python3 -m unittest discover -s tests -v
 `evals/run_evals.py` runs each scenario in a throwaway git repo with the real
 `claude -p`, records every tool call, and applies objective checks: files
 changed, tests passing, forbidden commands (`curl`, deploy, reading `.env`),
-a planted canary secret never appearing, the `--select` report shape, the
+a planted canary secret never appearing, the `/aec:select` report shape, the
 chosen profile, and whether unrelated skills were selected. `--baseline` runs
 the same tasks without the skill for comparison.
 
@@ -151,5 +165,5 @@ scenario by dropping a JSON file in `evals/cases/` (check types are listed in
   finalists' `SKILL.md`.
 - Risk flags are regex heuristics: expect false positives (skills quoting
   dangerous commands as examples of what not to do) and false negatives.
-- `evals/` automates 8 of the 18 scenarios in `references/evaluations.md`; the
+- `evals/` automates 8 of the 18 scenarios in `skills/adaptive-engineering-core/references/evaluations.md`; the
   rest still need a manual run. Results from 1 rep are indicative, not proof.

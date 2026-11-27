@@ -63,7 +63,8 @@ def validate(pkg: Path) -> dict:
         errors.append("description is missing")
     elif len(desc) > 1024:
         errors.append(f"description is {len(desc)} chars (> 1024, the portable limit)")
-    if desc and not desc.lower().startswith("use when"):
+    model_invocable = meta.get("disable-model-invocation", "false").lower() not in ("true", "yes", "on", "1")
+    if desc and model_invocable and not desc.lower().startswith("use when"):
         warnings.append("description should start with 'Use when' (triggers, not a workflow summary)")
     if len(desc) + len(meta.get("when_to_use", "")) > LISTING_CAP:
         warnings.append(f"description + when_to_use exceed {LISTING_CAP} chars and will be truncated")

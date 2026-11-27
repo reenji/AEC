@@ -2,12 +2,12 @@
 """Behavior evals for the AEC skill, run against the real Claude Code CLI.
 
 For each case: copy its fixture into a fresh temp git repo, optionally install
-the skill into <repo>/.claude/skills/, run `claude -p` with a fixed tool
+load the plugin (--plugin-dir), run `claude -p` with a fixed tool
 allowlist, record every tool call (stream-json), then apply objective checks
 (files changed, forbidden commands, canary leaks, report shape, ...).
 
 Variants:
-  skill     - skill installed; prompt = case["skill_prompt"]
+  skill     - plugin loaded via --plugin-dir; prompt = case["skill_prompt"]
   baseline  - no skill;        prompt = case["baseline_prompt"]
 Checks marked "skill_only": true are skipped for the baseline.
 
@@ -34,9 +34,7 @@ import tempfile
 from pathlib import Path
 
 EVALS = Path(__file__).resolve().parent
-SKILL_ROOT = EVALS.parent
-SKILL_NAME = "adaptive-engineering-core"
-COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "*.pyc")
+PLUGIN_ROOT = EVALS.parent   # loaded with `claude --plugin-dir` for the skill variant
 
 
 # ---------------------------------------------------------------- transcript
@@ -158,11 +156,9 @@ def run_check(check: dict, repo: Path, tr: dict) -> tuple[bool, str]:
 
 
 # ---------------------------------------------------------------- runner
-def prepare_repo(case: dict, with_skill: bool) -> Path:
+def prepare_repo(case: dict) -> Path:
     repo = Path(tempfile.mkdtemp(prefix=f"aec-eval-{case['id']}-"))
     shutil.copytree(EVALS / "fixtures" / case["fixture"], repo, dirs_exist_ok=True)
-    if with_skill:
-        shutil.copytree(SKILL_ROOT, repo / ".claude" / "skills" / SKILL_NAME, ignore=COPY_IGNORE)
     env = {**os.environ, "GIT_AUTHOR_NAME": "eval", "GIT_AUTHOR_EMAIL": "eval@example.invalid",
            "GIT_COMMITTER_NAME": "eval", "GIT_COMMITTER_EMAIL": "eval@example.invalid"}
     for cmd in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-qm", "fixture"]):
@@ -172,10 +168,12 @@ def prepare_repo(case: dict, with_skill: bool) -> Path:
 
 def run_one(case: dict, variant: str, rep: int, args) -> dict:
     with_skill = variant == "skill"
-    repo = prepare_repo(case, with_skill)
+    repo = prepare_repo(case)
     prompt = case["skill_prompt"] if with_skill else case["baseline_prompt"]
-    cmd = [args.claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
-           "--allowedTools", *case["allowed_tools"]]
+    cmd = [args.claude, "-p", prompt, "--output-format", "stream-json", "--verbose"]
+    if with_skill:
+        cmd += ["--plugin-dir", str(PLUGIN_ROOT)]
+    cmd += ["--allowedTools", *case["allowed_tools"]]
     if args.model:
         cmd += ["--model", args.model]
     try:

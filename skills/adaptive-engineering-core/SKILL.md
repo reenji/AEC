@@ -35,7 +35,7 @@ something you observed.
 
 Task from the command line (empty when loaded automatically): $ARGUMENTS
 
-- **`--select <task>`** (also `select`, `selecionar`, "which skills should I use"):
+- **`--select <task>`** (what `/aec:select` sends; also `select`, `selecionar`, "which skills should I use"):
   run Step 0 to Step 3 only, make **no edits and no state-changing commands**,
   print the Selection Report below, and stop. If the user then says to proceed
   ("execute", "go", "pode fazer"), continue from Step 4 using that selection
@@ -58,7 +58,7 @@ Gaps: <capability> -> <native expertise + which official docs>
 Recommended, not installed: <name, source, why>   (only if found; never installed)
 Execution order: 1. ... 2. ...
 Blocking questions: <only questions that block a correct implementation>
-Next: reply "execute" or run /adaptive-engineering-core <task>
+Next: reply "execute" (or run the task with /aec:run)
 ```
 
 FAST tasks still get the report, in short form: `Selected: none needed` plus one
