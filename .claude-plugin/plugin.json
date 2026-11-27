@@ -2,7 +2,17 @@
   "name": "aec",
   "version": "0.4.0",
   "description": "Adaptive Engineering Core: analyzes an engineering task, discovers installed skills, subagents and tools, selects the smallest complementary set, executes and validates with evidence.",
-  "author": { "name": "reenji" },
+  "author": {
+    "name": "reenji"
+  },
   "repository": "https://github.com/reenji/AEC",
-  "keywords": ["orchestration", "skill-selection", "engineering", "validation", "safety"]
+  "keywords": [
+    "orchestration",
+    "skill-selection",
+    "engineering",
+    "validation",
+    "safety"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/reenji/AEC"
 }

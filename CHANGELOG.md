@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to this project. Versions follow `.claude-plugin/plugin.json`.
+
+## [Unreleased]
+
+### Added
+- GitHub Actions CI: unit tests on Python 3.9 and 3.13, validation of every
+  skill, and `claude plugin validate`.
+- MIT license, this changelog.
+
+## [0.4.0] - 2026-11-27
+
+### Added
+- Project ecosystem detection (`project_stack`) from manifests and file types,
+  including monorepos. With `--query`, skills built for other ecosystems are
+  left out and listed in `excluded_by_stack`; `--include-mismatched` overrides.
+- Risk-flag lines phrased as warnings ("never", "do not") are marked
+  `context: cautionary`.
+
+### Fixed
+- Plugin scans no longer pick up skills from hidden or test/fixture/eval
+  folders shipped inside plugins.
+
+## [0.3.1] - 2026-11-27
+
+### Fixed
+- Inventory listed a plugin twice: once from the installed cache and once from
+  the marketplace catalog clone. Catalogs are skipped; duplicate versions collapse.
+
+## [0.3.0] - 2026-11-27
+
+### Changed
+- Packaged as the `aec` Claude Code plugin; the repository is also the
+  `reenji` marketplace. The core skill moved to `skills/adaptive-engineering-core/`.
+
+### Added
+- `/aec:select`, `/aec:run`, `/aec:inventory` user-invoked commands.
+- Behavior eval runner (`evals/run_evals.py`) with 8 scenarios against the real
+  Claude Code CLI, with and without the plugin.
+
+## [0.2.0] - 2026-11-27
+
+### Added
+- `--select` mode with a fixed Selection Report.
+- FAST/STANDARD/DEEP profiles, R0-R4 risk gates, evidence vocabulary and
+  PASS/PARTIAL/FAIL/BLOCKED quality gate.
+- `discover_skills.py` coverage per source, subagents, plugin skills, keyword
+  triage and static risk flags; `rank_skills.py` hard gates and minimal
+  capability cover; `validate_package.py`; unit tests.
+
+## [0.1.0]
+
+- Initial skill: orchestrator workflow, selection matrix, discovery and safety
+  references, basic discovery and ranking scripts.

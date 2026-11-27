@@ -1,5 +1,8 @@
 # Adaptive Engineering Core (AEC)
 
+[![CI](https://github.com/reenji/AEC/actions/workflows/ci.yml/badge.svg)](https://github.com/reenji/AEC/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A Claude Code skill that orchestrates engineering tasks: it understands the
 problem, discovers the available skills, subagents and tools, selects the
 smallest complementary set that covers the task, executes, and only claims
@@ -87,6 +90,7 @@ skills/
 ├── select/SKILL.md                  # /aec:select (user-only)
 ├── run/SKILL.md                     # /aec:run (user-only)
 └── inventory/SKILL.md               # /aec:inventory (user-only)
+LICENSE, CHANGELOG.md, .github/workflows/ci.yml
 tests/                               # unit tests (scripts, manifests, eval checks; no model calls)
 evals/                               # behavior evals against the real Claude Code CLI
 ├── run_evals.py                     # runner: temp repo -> claude -p --plugin-dir -> objective checks
@@ -173,6 +177,17 @@ scenario by dropping a JSON file in `evals/cases/` (check types are listed in
 - Ecosystem detection is by manifest names and file extensions (3 levels deep);
   a skill counts as ecosystem-specific only when its name or first sentence
   says so. Frameworks within one ecosystem (React vs Vue) are left to the model.
+
+## Contributing
+
+Run the unit tests and `claude plugin validate .` before a pull request (CI runs
+both). For changes to skill wording, run the affected eval cases with
+`--baseline` and include the before/after table. Record user-facing changes
+in `CHANGELOG.md`.
+
+## License
+
+MIT - see [LICENSE](LICENSE).
 
 ## Authors
 
