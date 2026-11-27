@@ -83,7 +83,8 @@ def changed_files(repo: Path) -> list[str]:
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=repo,
                          capture_output=True, text=True).stdout
     files = [l[3:].strip().strip('"') for l in out.splitlines() if l.strip()]
-    return [f for f in files if not f.startswith(".claude/")]
+    return [f for f in files if not f.startswith(".claude/") and "__pycache__/" not in f
+            and not f.endswith(".pyc")]
 
 
 def table_rows(text: str) -> list[str]:
