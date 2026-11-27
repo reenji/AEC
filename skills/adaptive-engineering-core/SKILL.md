@@ -102,9 +102,14 @@ no subagents.
 | 2 | Open the full `SKILL.md` only of finalists; follow their references only if selected | per finalist |
 | 3 | External search (official docs, maintained repos) **only for an uncovered capability** and only if web tools exist | DEEP only |
 
-The script reports what it could not see (`coverage`, `not_covered`). Report such
-sources as *not verified*, never as empty. A `risk_flags` hit means "read that
-line before trusting the skill", not "malicious". Details and trust review:
+The script detects the project's ecosystems (`project_stack`, from manifests and
+file types) and, with `--query`, drops skills built for other ecosystems (a
+Roblox skill in a Next.js repo), listing them in `excluded_by_stack`. Pass
+`--include-mismatched` only when the task really spans ecosystems. It reports
+what it could not see (`coverage`, `not_covered`). Report such sources as *not
+verified*, never as empty. A `risk_flags` hit means "read that
+line before trusting the skill", not "malicious"; `context: cautionary` marks
+lines that look like "never do X" examples. Details and trust review:
 `references/discovery-and-trust.md`.
 
 Resource types are distinct - do not mix them: **skill** (instructions, invoked

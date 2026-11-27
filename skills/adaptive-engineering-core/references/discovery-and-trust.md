@@ -22,7 +22,10 @@ cannot see its file.
 
 1. **Index** - Level 0 listing, then `discover_skills.py --json --query "<keywords>" --top 15`.
    Keywords = capability terms from Analyze (`supabase rls auth`), not generic words.
-2. **Filter** - drop duplicates, wrong stack, `model_invocable: false` skills you were
+2. **Filter** - the script already drops other-ecosystem skills from `--query`
+   results (`excluded_by_stack`; ecosystem = a term in the skill's name or first
+   sentence, e.g. roblox/luau, python, rust, flutter). Services such as Supabase
+   or Stripe are never filtered. Then drop duplicates, wrong framework within the stack, `model_invocable: false` skills you were
    not asked to run, and clearly irrelevant entries.
 3. **Evaluate** - open the full `SKILL.md` of 2-5 finalists. Check required tools,
    versions, conflicts, and every `risk_flags` line.
@@ -43,7 +46,10 @@ Inspect for a candidate you will rely on:
 
 `discover_skills.py` flags lines matching risky patterns (`remote_pipe_exec`,
 `encoded_exec`, `destructive_fs`, `git_history_rewrite`, `secret_access`,
-`instruction_override`, `safety_bypass`, `global_install`). A flag is a pointer
+`instruction_override`, `safety_bypass`, `global_install`); lines with negations
+("never", "do not", "nunca") get `context: cautionary`. Inside plugins, hidden and
+test/fixture/eval folders are not scanned, since Claude Code does not load skills
+from them. A flag is a pointer
 to read, not a verdict: a security skill quoting `rm -rf /` as a bad example is
 fine; a setup step that runs it is not.
 

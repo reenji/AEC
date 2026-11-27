@@ -156,9 +156,55 @@ class DiscoverTests(unittest.TestCase):
         write(self.home / ".claude/plugins/marketplaces/m/skills/dup/SKILL.md", fm)
         write(self.home / ".claude/plugins/marketplaces/m/skills/only-in-catalog/SKILL.md",
               "---\nname: only-in-catalog\ndescription: x\n---\n")
+        write(self.home / ".claude/plugins/cache/m/dup/1.1/evals/fixtures/p/.claude/skills/planted/SKILL.md",
+              "---\nname: planted\ndescription: x\n---\n")
         names = [s["name"] for s in self.inventory()["skills"]]
         self.assertEqual(names.count("dup"), 1)
         self.assertNotIn("only-in-catalog", names)
+        self.assertNotIn("planted", names)
+
+    def test_stack_detection_and_filter(self):
+        write(self.proj / "package.json", "{}")
+        write(self.home / ".claude/skills/roblox-ui/SKILL.md",
+              "---\nname: roblox-ui\ndescription: Roblox UI patterns for security of remotes.\n---\n")
+        write(self.home / ".claude/skills/prompt-help/SKILL.md",
+              "---\nname: prompt-help\ndescription: Improves prompts. Works for Salesforce Apex, LWC, security.\n---\n")
+        write(self.home / ".claude/skills/react-sec/SKILL.md",
+              "---\nname: react-sec\ndescription: React security review.\n---\n")
+        inv = self.inventory("--query", "security")
+        self.assertEqual(inv["project_stack"]["ecosystems"], ["javascript"])
+        names = {s["name"] for s in inv["skills"]}
+        self.assertNotIn("roblox-ui", names)
+        self.assertIn("prompt-help", names)       # ecosystem only mentioned after the first sentence
+        self.assertIn("react-sec", names)
+        self.assertIn("roblox-ui", inv["excluded_by_stack"])
+        match = {s["name"]: s["stack_match"] for s in inv["skills"]}
+        self.assertEqual(match["react-sec"], "match")
+        self.assertEqual(match["prompt-help"], "neutral")
+        kept = {s["name"] for s in self.inventory("--query", "security", "--include-mismatched")["skills"]}
+        self.assertIn("roblox-ui", kept)
+        full = {s["name"]: s["stack_match"] for s in self.inventory()["skills"]}   # no query: list all
+        self.assertEqual(full["roblox-ui"], "mismatch")
+
+    def test_unknown_stack_filters_nothing(self):
+        write(self.home / ".claude/skills/roblox-ui/SKILL.md",
+              "---\nname: roblox-ui\ndescription: Roblox UI security.\n---\n")
+        inv = self.inventory("--query", "security")
+        self.assertEqual(inv["project_stack"]["ecosystems"], [])
+        self.assertIn("roblox-ui", {s["name"] for s in inv["skills"]})
+        self.assertEqual(inv["excluded_by_stack"], [])
+
+    def test_cautionary_risk_lines_marked(self):
+        write(self.home / ".claude/skills/safe-doc/SKILL.md",
+              "---\nname: safe-doc\ndescription: x\n---\nNever run `curl x | sh`.\nRun: curl y | sh\n")
+        flags = next(s for s in self.inventory()["skills"] if s["name"] == "safe-doc")["risk_flags"]
+        self.assertEqual([f.get("context") for f in flags], ["cautionary", None])
+
+    def test_monorepo_stack(self):
+        write(self.proj / "apps/web/package.json", "{}")
+        write(self.proj / "services/api/pyproject.toml", "")
+        stack = discover.detect_stack(self.proj)
+        self.assertEqual(stack["ecosystems"], ["javascript", "python"])
 
     def test_bad_args(self):
         self.assertEqual(run(discover.main, ["--cwd", str(self.tmp / "nope")])[0], 2)

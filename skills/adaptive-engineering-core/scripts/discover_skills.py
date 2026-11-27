@@ -38,6 +38,10 @@ RISK_PATTERNS = [
 ]
 
 
+CAUTION_RE = re.compile(r"\b(never|don'?t|do not|must not|avoid|forbidden|reject|refuse|instead of|"
+                        r"nunca|n[aã]o)\b|\bnot\b.{0,30}\b(run|use|execute)", re.I)
+
+
 def parse_frontmatter(text: str) -> tuple[dict, bool]:
     """Parse the simple YAML subset used by SKILL.md frontmatter.
 
@@ -96,7 +100,10 @@ def risk_scan(skill_dir: Path, single_file: Path | None = None) -> list[dict]:
             for flag, rx in RISK_PATTERNS:
                 if rx.search(line):
                     rel = p.relative_to(skill_dir) if not single_file else p.name
-                    flags.append({"flag": flag, "file": str(rel), "line": lineno})
+                    hit = {"flag": flag, "file": str(rel), "line": lineno}
+                    if CAUTION_RE.search(line):
+                        hit["context"] = "cautionary"   # likely a "never do X" example; still read it
+                    flags.append(hit)
     return flags
 
 
@@ -117,9 +124,16 @@ def project_roots(cwd: Path) -> list[Path]:
         cur = cur.parent
 
 
+# Inside plugins, Claude Code loads skills from the plugin's skills/ dir, never
+# from test material a plugin ships (e.g. eval fixtures with planted skills).
+PLUGIN_SKIP_ANY = {"tests", "test", "__tests__", "fixtures", "evals", "examples"}
+
+
 def prune(dirpath: str, dirnames: list[str], root: Path, skip_top: set[str]):
+    in_plugins = bool(skip_top)
     dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS
-                   and not (Path(dirpath) == root and d in skip_top)]
+                   and not (Path(dirpath) == root and d in skip_top)
+                   and not (in_plugins and (d.startswith(".") or d in PLUGIN_SKIP_ANY))]
 
 
 # Under ~/.claude/plugins, "marketplaces/" holds catalog clones (plugins that are
@@ -265,6 +279,83 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
     }
 
 
+# ------------------------------------------------------------------ stack
+# Ecosystem = detection signals in the project + terms that mark a skill as
+# specific to it. Services (Supabase, Stripe, ...) are not ecosystems: never filtered.
+ECOSYSTEMS = {
+    "roblox":     {"files": {"default.project.json", "wally.toml", "aftman.toml", "rokit.toml", "selene.toml"},
+                   "exts": {".luau"}, "terms": {"roblox", "luau", "rojo", "wally"}},
+    "python":     {"files": {"pyproject.toml", "setup.py", "setup.cfg", "pipfile", "requirements.txt"},
+                   "exts": {".py"}, "terms": {"python", "django", "flask", "fastapi", "pytest", "poetry", "pydantic"}},
+    "javascript": {"files": {"package.json", "deno.json", "bun.lockb", "tsconfig.json"},
+                   "exts": {".js", ".ts", ".tsx", ".jsx", ".mjs", ".vue", ".svelte", ".astro"},
+                   "terms": {"javascript", "typescript", "node", "nodejs", "npm", "react", "nextjs", "vue",
+                             "svelte", "astro", "angular", "vite", "deno", "bun"}},
+    "rust":       {"files": {"cargo.toml"}, "exts": {".rs"}, "terms": {"rust", "cargo"}},
+    "go":         {"files": {"go.mod"}, "exts": {".go"}, "terms": {"golang"}},
+    "ruby":       {"files": {"gemfile"}, "exts": {".rb"}, "terms": {"ruby", "rails"}},
+    "php":        {"files": {"composer.json"}, "exts": {".php"}, "terms": {"php", "laravel", "symfony"}},
+    "jvm":        {"files": {"pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle"},
+                   "exts": {".java", ".kt"}, "terms": {"java", "kotlin", "spring", "gradle", "maven", "android"}},
+    "dotnet":     {"files": set(), "exts": {".csproj", ".sln", ".cs"}, "terms": {"csharp", "dotnet", "blazor"}},
+    "apple":      {"files": {"package.swift"}, "exts": {".swift", ".xcodeproj"}, "terms": {"swift", "swiftui", "xcode", "ios"}},
+    "flutter":    {"files": {"pubspec.yaml"}, "exts": {".dart"}, "terms": {"flutter", "dart"}},
+    "unity":      {"files": {"projectversion.txt"}, "exts": {".unity"}, "terms": {"unity"}},
+    "salesforce": {"files": {"sfdx-project.json"}, "exts": {".cls"}, "terms": {"salesforce", "apex", "lwc"}},
+}
+STACK_SCAN_DEPTH = 3
+STACK_SCAN_MAX_ENTRIES = 5000
+
+
+def detect_stack(project: Path) -> dict:
+    """Ecosystems present in the project, from manifest names and file extensions."""
+    found: dict[str, set[str]] = {}
+    seen = 0
+    base_depth = len(project.parts)
+    for dirpath, dirnames, filenames in os.walk(project, followlinks=False):
+        depth = len(Path(dirpath).parts) - base_depth
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")
+                       and depth < STACK_SCAN_DEPTH]
+        for name in filenames + [d for d in dirnames if d.endswith(".xcodeproj")]:
+            seen += 1
+            low = name.lower()
+            ext = os.path.splitext(low)[1]
+            for eco, spec in ECOSYSTEMS.items():
+                if low in spec["files"] or (low.startswith("requirements") and low.endswith(".txt")
+                                            and eco == "python") or ext in spec["exts"]:
+                    rel = str(Path(dirpath, name).relative_to(project))
+                    found.setdefault(eco, set())
+                    if len(found[eco]) < 3:
+                        found[eco].add(rel)
+        if seen > STACK_SCAN_MAX_ENTRIES:
+            break
+    return {"root": str(project), "ecosystems": sorted(found),
+            "signals": {k: sorted(v) for k, v in sorted(found.items())}}
+
+
+def lead(desc: str, limit: int = 200) -> str:
+    """First sentence of a description: where a skill states what it is for."""
+    m = re.search(r"[.!?](\s|$)", desc)
+    return (desc[: m.start()] if m else desc)[:limit]
+
+
+def skill_ecosystems(name: str, desc: str) -> set[str]:
+    # Only the name and first sentence count: a general skill that lists
+    # "Salesforce, Apex" among many examples is not a Salesforce skill.
+    words = set(re.findall(r"[a-z0-9]+", f"{name} {lead(desc)}".lower()))
+    return {eco for eco, spec in ECOSYSTEMS.items() if words & spec["terms"]}
+
+
+def stack_match(item: dict, present: list[str]) -> str:
+    """match / mismatch / neutral / unknown (no stack detected)."""
+    ecos = skill_ecosystems(item["name"], item["description"])
+    if not ecos:
+        return "neutral"
+    if not present:
+        return "unknown"
+    return "match" if ecos & set(present) else "mismatch"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", action="append", default=[], help="additional skills root (repeatable)")
@@ -273,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--top", type=int, default=0, help="with --query: keep only the N best matches")
     p.add_argument("--no-agents", action="store_true", help="skip subagent discovery")
     p.add_argument("--no-risk-scan", action="store_true", help="skip static risk flagging")
+    p.add_argument("--include-mismatched", action="store_true",
+                   help="with --query: keep skills specific to ecosystems the project does not use")
     p.add_argument("--json", action="store_true", help="emit JSON")
     args = p.parse_args(argv)
     if args.top < 0:
@@ -284,9 +377,18 @@ def main(argv: list[str] | None = None) -> int:
     inv = build_inventory(cwd, [Path(r).expanduser() for r in args.root],
                           scan_risks=not args.no_risk_scan, include_agents=not args.no_agents)
 
+    project = project_roots(cwd)[-1]
+    stack = detect_stack(project)
+    inv["project_stack"] = stack
+    inv["excluded_by_stack"] = []
     terms = set(re.findall(r"[a-z0-9]+", args.query.lower())) - {"a", "the", "and", "to", "of", "with"}
     for key in ("skills", "subagents"):
         items = inv[key]
+        for it in items:
+            it["stack_match"] = stack_match(it, stack["ecosystems"])
+        if terms and not args.include_mismatched:
+            inv["excluded_by_stack"] += [it["name"] for it in items if it["stack_match"] == "mismatch"]
+            items = [it for it in items if it["stack_match"] != "mismatch"]
         if terms:
             for it in items:
                 it["query_hits"] = score_query(terms, it["name"], it["description"])
@@ -304,12 +406,15 @@ def main(argv: list[str] | None = None) -> int:
         print()
         return 0
     print(f"Skills: {inv['counts']['skills']}  Subagents: {inv['counts']['subagents']}")
+    print(f"  Project stack: {', '.join(stack['ecosystems']) or 'unknown (no filtering)'}")
+    if inv["excluded_by_stack"]:
+        print(f"  Excluded (other ecosystems): {', '.join(sorted(set(inv['excluded_by_stack'])))}")
     for c in inv["coverage"]:
         print(f"  [{c['status']}] {c['source']}/{c['kind']}: {c['path']}" +
               (f" ({c['found']})" if "found" in c else ""))
     for key in ("skills", "subagents"):
         for it in inv[key]:
-            flags = it.get("risk_flags") or []
+            flags = [f for f in it.get("risk_flags") or [] if f.get("context") != "cautionary"]
             mark = f"  !{len(flags)} risk flag(s)" if flags else ""
             print(f"- [{it['type']}/{it['source']}] {it['name']}{mark}\n    {it['description']}")
     return 0

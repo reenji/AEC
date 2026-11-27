@@ -122,7 +122,10 @@ python3 -m unittest discover -s tests -v
 - `discover_skills.py` scans the project (cwd up to the Git root),
   `~/.claude/skills`, `~/.claude/agents`, plugins under `~/.claude/plugins`, and
   any extra `--root`. It reads frontmatter only, reports each source's status
-  (`available`, `not_available`, `not_accessible`, `partially_checked`) and what
+  (`available`, `not_available`, `not_accessible`, `partially_checked`), detects
+  the project's ecosystems from manifests and file types (`project_stack`), and
+  with `--query` leaves out skills built for other ecosystems
+  (`excluded_by_stack`; override with `--include-mismatched`), and what
   it cannot see (managed, MCP and external skills come from the session
   listing). `risk_flags` point to lines worth reviewing (e.g. `curl | sh`,
   reading `.env`); they are not verdicts.
@@ -167,3 +170,11 @@ scenario by dropping a JSON file in `evals/cases/` (check types are listed in
   dangerous commands as examples of what not to do) and false negatives.
 - `evals/` automates 8 of the 18 scenarios in `skills/adaptive-engineering-core/references/evaluations.md`; the
   rest still need a manual run. Results from 1 rep are indicative, not proof.
+- Ecosystem detection is by manifest names and file extensions (3 levels deep);
+  a skill counts as ecosystem-specific only when its name or first sentence
+  says so. Frameworks within one ecosystem (React vs Vue) are left to the model.
+
+## Authors
+
+- [reenji](https://github.com/reenji) - author and maintainer
+- Built with [Claude Code](https://claude.com/claude-code)
