@@ -1,6 +1,6 @@
 {
   "name": "aec",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Adaptive Engineering Core: analyzes an engineering task, discovers installed skills, subagents and tools, selects the smallest complementary set, executes and validates with evidence.",
   "author": { "name": "reenji" },
   "repository": "https://github.com/reenji/AEC",

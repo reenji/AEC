@@ -117,9 +117,19 @@ def project_roots(cwd: Path) -> list[Path]:
         cur = cur.parent
 
 
-def walk_skill_files(root: Path, budget: list[int]):
+def prune(dirpath: str, dirnames: list[str], root: Path, skip_top: set[str]):
+    dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS
+                   and not (Path(dirpath) == root and d in skip_top)]
+
+
+# Under ~/.claude/plugins, "marketplaces/" holds catalog clones (plugins that are
+# available, not installed); installed copies live elsewhere (e.g. cache/).
+PLUGIN_SKIP_TOP = {"marketplaces"}
+
+
+def walk_skill_files(root: Path, budget: list[int], skip_top: set[str] = frozenset()):
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        prune(dirpath, dirnames, root, skip_top)
         if "SKILL.md" in filenames:
             if budget[0] <= 0:
                 return
@@ -127,9 +137,9 @@ def walk_skill_files(root: Path, budget: list[int]):
             yield Path(dirpath) / "SKILL.md"
 
 
-def walk_agent_files(root: Path, inside_agents: bool):
+def walk_agent_files(root: Path, inside_agents: bool, skip_top: set[str] = frozenset()):
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        prune(dirpath, dirnames, root, skip_top)
         if inside_agents or Path(dirpath).name == "agents":
             for fn in filenames:
                 if fn.endswith(".md"):
@@ -166,7 +176,7 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
     for r in extra_roots:
         sources.append(("extra", r, "skills"))
 
-    coverage, skills, agents, seen = [], [], [], set()
+    coverage, skills, agents, seen, seen_meta = [], [], [], set(), set()
     budget = [MAX_SKILL_FILES]
     for source, root, kind in sources:
         entry = {"source": source, "kind": kind, "path": str(root)}
@@ -179,8 +189,9 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
             coverage.append(entry)
             continue
         count = 0
+        skip_top = PLUGIN_SKIP_TOP if source == "plugin" else frozenset()
         if kind == "skills":
-            for sf in walk_skill_files(root, budget):
+            for sf in walk_skill_files(root, budget, skip_top):
                 try:
                     resolved = sf.resolve()
                     if resolved in seen:
@@ -189,6 +200,11 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
                     meta, ok = parse_frontmatter(sf.read_text(encoding="utf-8", errors="replace"))
                 except OSError:
                     continue
+                # one plugin installed in several versions/caches = one capability
+                key = (source, meta.get("name") or sf.parent.name, meta.get("description", ""))
+                if source == "plugin" and key in seen_meta:
+                    continue
+                seen_meta.add(key)
                 item = {
                     "type": "skill",
                     "name": meta.get("name") or sf.parent.name,
@@ -207,7 +223,7 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
                 count += 1
             entry["status"] = "partially_checked" if budget[0] <= 0 else "available"
         else:
-            for af in walk_agent_files(root, inside_agents=(kind == "agents")):
+            for af in walk_agent_files(root, inside_agents=(kind == "agents"), skip_top=skip_top):
                 try:
                     resolved = af.resolve()
                     if resolved in seen:
@@ -242,6 +258,7 @@ def build_inventory(cwd: Path, extra_roots: list[Path], scan_risks: bool,
             "skills/agents listed only in the session context (built-in, managed/enterprise, MCP-provided)",
             "MCP tools and servers (inspect the session's tool list)",
             "external marketplaces and repositories (require web access; never auto-installed)",
+            "marketplace catalogs under ~/.claude/plugins/marketplaces (available, not installed)",
         ],
         "skills": skills,
         "subagents": agents,

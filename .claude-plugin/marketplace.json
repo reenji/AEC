@@ -7,7 +7,7 @@
       "name": "aec",
       "source": "./",
       "description": "Adaptive Engineering Core: pick the best skills for a task, then execute and validate.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "development"
     }
   ]

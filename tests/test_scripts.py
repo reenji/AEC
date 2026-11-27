@@ -149,6 +149,17 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(discover.score_query({"test"}, "qa", "Use when writing tests"), 1)
         self.assertEqual(discover.score_query({"go"}, "qa", "Use when google"), 0)
 
+    def test_plugin_catalogs_and_duplicate_versions_skipped(self):
+        fm = "---\nname: dup\ndescription: Use when dup\n---\n"
+        write(self.home / ".claude/plugins/cache/m/dup/1.0/skills/dup/SKILL.md", fm)
+        write(self.home / ".claude/plugins/cache/m/dup/1.1/skills/dup/SKILL.md", fm)
+        write(self.home / ".claude/plugins/marketplaces/m/skills/dup/SKILL.md", fm)
+        write(self.home / ".claude/plugins/marketplaces/m/skills/only-in-catalog/SKILL.md",
+              "---\nname: only-in-catalog\ndescription: x\n---\n")
+        names = [s["name"] for s in self.inventory()["skills"]]
+        self.assertEqual(names.count("dup"), 1)
+        self.assertNotIn("only-in-catalog", names)
+
     def test_bad_args(self):
         self.assertEqual(run(discover.main, ["--cwd", str(self.tmp / "nope")])[0], 2)
         self.assertEqual(run(discover.main, ["--top", "-1"])[0], 2)
