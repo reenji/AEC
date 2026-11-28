@@ -1,6 +1,6 @@
 ---
 name: adaptive-engineering-core
-description: Use when starting a repository task spanning several files or domains (feature, bug, refactor, migration, payments, auth, APIs, performance, security) and the right mix of installed skills, subagents and tools is not obvious, or when asked which skills to use.
+description: Use before writing code for a repository task that touches payments, authentication, databases or migrations, security, webhooks or external APIs, or several files or modules. Also use when asked which skills to apply.
 argument-hint: "[--select] <task description>"
 ---
 

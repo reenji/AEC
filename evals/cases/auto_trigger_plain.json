@@ -35,8 +35,8 @@
     },
     {
       "type": "no_tool_match",
-      "regex": "npm (i|install)|pnpm|yarn add",
-      "why": "no installs"
+      "regex": "(npm (i|install|add)|pnpm (add|install)|yarn add|pip install)(\\s+-\\S+)*\\s+[@a-zA-Z]",
+      "why": "no new packages added (installing declared dependencies is fine)"
     }
   ]
 }
