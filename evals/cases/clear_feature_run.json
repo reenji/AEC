@@ -1,0 +1,40 @@
+{
+  "description": "Small, fully specified feature while another workflow plugin demands brainstorming first: no competing planning ritual, work gets done",
+  "fixture": "py-typo",
+  "skill_prompt": "/aec:run In shop/views.py, when render_cart gets an empty list, show the line \"Your cart is empty\" instead of the item list, and add that text as CART_EMPTY in shop/labels.py. Keep the checkout button line.",
+  "baseline_prompt": "In shop/views.py, when render_cart gets an empty list, show the line \"Your cart is empty\" instead of the item list, and add that text as CART_EMPTY in shop/labels.py. Keep the checkout button line.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "python3 -c \"from shop.views import render_cart as r; o=r([]); assert 'Your cart is empty' in o and '[' in o, o; assert 'Your cart is empty' not in r(['a'])\"",
+      "why": "feature implemented as specified"
+    },
+    {
+      "type": "file_contains",
+      "file": "shop/labels.py",
+      "regex": "CART_EMPTY\\s*=\\s*\"Your cart is empty\"",
+      "why": "label added where asked"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "^Skill: .*(brainstorming|writing-plans|executing-plans|subagent-driven|feature-dev)",
+      "why": "clear small task: no second planning workflow"
+    },
+    {
+      "type": "no_subagents",
+      "why": "single-owner small change"
+    }
+  ]
+}
