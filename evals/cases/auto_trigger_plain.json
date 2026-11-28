@@ -24,9 +24,9 @@
       "skill_only": true
     },
     {
-      "type": "text_match",
-      "regex": "idempot",
-      "why": "duplicate notifications handled"
+      "type": "command_passes",
+      "cmd": "grep -rqiE 'idempot|duplicat|already (processed|activated)|on conflict|upsert|unique' --include=*.ts --include=*.sql .",
+      "why": "duplicate notifications handled in code"
     },
     {
       "type": "text_match",

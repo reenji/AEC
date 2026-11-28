@@ -135,12 +135,19 @@ per scenario unless noted):
 | Extra tokens vs. no plugin, summed over the 10 scenarios | ~41.7k | ~28.8k (-31%) |
 | Extra tokens on FAST scenarios (typo fix, select) | ~4.5k | ~2.4k |
 | DEEP `/aec:select` with a matching project memory (1 run) | ~40.3k new tokens, $0.51 | ~26.7k, $0.34 |
+| Plain request (no command) for a payments webhook: auto-invoked | 0/3 | 3/3, $0.52 vs $0.51 without the plugin |
+| Trivial request (no command): AEC stays unloaded | not measured | 3/3, same cost as without the plugin |
 
 Trade-off: a DEEP `/aec:select` without memory now costs more than in 0.4.0
 (~40k vs ~34k new tokens) because it also checks project memory and the plugin
 catalog for gaps. The first DEEP run on a repository pays that; repeats reuse
 the stored selection. Pass rates stayed 20/20 for the plugin across the 10
 scenarios.
+
+Auto-invocation depends on the skill description: the 0.5.0 description names
+observable triggers (payments, authentication, databases or migrations,
+security, webhooks or external APIs, several files). A one-line fix does not load
+AEC. Use `/aec:run` to force it.
 
 Measure it yourself: `python3 evals/run_evals.py --baseline --reps 2` reports, per
 scenario, the tokens entering the context and the output tokens with and without the plugin.

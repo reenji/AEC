@@ -55,6 +55,9 @@ bounded, checkable work (`agent-patterns.md`); one owner integrates edits.
 - Smallest coherent change; project conventions; no new dependency without need.
 - Validate cheap -> expensive: diff, lint/static, types/build, targeted tests,
   integration/e2e, security/perf when relevant.
+- Dependencies not installed and installing needs approval: run only the checks
+  that work without them, mark the rest *not verified*, and say which command
+  the user should run. Do not build substitute harnesses, stubs or shims.
 - Failure: exact error -> hypothesis -> smallest experiment -> fix the cause.
   Two attempts per hypothesis, then re-plan or BLOCKED. Never weaken tests,
   `--no-verify`, `--force`, or disable checks.
@@ -62,7 +65,8 @@ bounded, checkable work (`agent-patterns.md`); one owner integrates edits.
 ## Step 6 - Gate, record, report
 - Gate: PASS / PARTIAL / FAIL / BLOCKED. Tag claims *verified* (ran it),
   *inspected*, *inferred*, *not verified*.
-- Record (skip on FAST and when nothing new was learned):
+- Record only when the gate is PASS and you used skills other than AEC, or a
+  command was verified (skip on FAST; never list AEC itself in `--skills`):
   `python3 -I <skill>/scripts/memory.py record --data-dir "<data>" --caps "<k1,k2>" --skills "<s1,s2>" --profile <P> --gate <G> [--command test="<cmd that passed>"]`.
   Only capability keywords, skill names and verified commands - never task text,
   paths outside the repo, or secrets.

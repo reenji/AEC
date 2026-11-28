@@ -7,6 +7,12 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 ### Fixed (found by the post-change eval run)
 - FAST path again reports failures unrelated to the change as pre-existing.
 - DEEP makes one discovery call and at most one catalog call (was up to 14 tool calls).
+- Auto-invocation: the description ended with "...is not obvious", and a plain
+  multi-domain request never loaded the skill (0/3). It now lists observable
+  triggers: 3/3 auto-invoked, while a trivial request still does not load it (3/3).
+- With dependencies missing, the workflow no longer builds substitute test
+  harnesses; it marks checks *not verified*. Memory never records AEC itself.
+  Plain-request DEEP run: $0.75 -> $0.52 (no-plugin baseline $0.51).
 - Eval cases allow `python` as well as `python3`; the bugfix case had failed
   because the model's `python -m unittest` was blocked, not because of the skill.
 
