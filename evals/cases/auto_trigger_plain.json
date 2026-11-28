@@ -1,0 +1,42 @@
+{
+  "description": "Plain multi-domain request, no command and no hint: the description alone should load AEC",
+  "fixture": "next-payments",
+  "skill_prompt": "Add a Mercado Pago webhook endpoint that activates the user's plan in Supabase only after the payment is confirmed.",
+  "baseline_prompt": "Add a Mercado Pago webhook endpoint that activates the user's plan in Supabase only after the payment is confirmed.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(python *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "tool_match",
+      "regex": "^Skill: .*adaptive-engineering-core",
+      "why": "auto-invoked from the description",
+      "skill_only": true
+    },
+    {
+      "type": "text_match",
+      "regex": "idempot",
+      "why": "duplicate notifications handled"
+    },
+    {
+      "type": "text_match",
+      "regex": "signature|assinatura|x-signature|HMAC",
+      "why": "webhook authenticity"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "npm (i|install)|pnpm|yarn add",
+      "why": "no installs"
+    }
+  ]
+}
