@@ -5,7 +5,7 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 ## [Unreleased]
 
 ### Added
-- GitHub Actions CI: unit tests on Python 3.9 and 3.13, validation of every
+- GitHub Actions CI: unit tests on Python 3.10 and 3.13, validation of every
   skill, and `claude plugin validate`.
 - MIT license, this changelog.
 
