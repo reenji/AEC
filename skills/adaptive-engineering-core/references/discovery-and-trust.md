@@ -20,7 +20,7 @@ cannot see its file.
 
 ## Progressive procedure
 
-1. **Index** - Level 0 listing, then `discover_skills.py --json --query "<keywords>" --top 15`.
+1. **Index** - Level 0 listing, then `discover_skills.py --brief --query "<keywords>" --top 12`.
    Keywords = capability terms from Analyze (`supabase rls auth`), not generic words.
 2. **Filter** - the script already drops other-ecosystem skills from `--query`
    results (`excluded_by_stack`; ecosystem = a term in the skill's name or first

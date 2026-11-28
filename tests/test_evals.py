@@ -24,6 +24,7 @@ def transcript(tools=(), texts=(), final="done", denials=()):
         lines.append(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": t}]}}))
     lines.append("not json")
     lines.append(json.dumps({"type": "result", "result": final, "num_turns": 3, "total_cost_usd": 0.5,
+                             "usage": {"input_tokens": 10, "cache_creation_input_tokens": 90, "output_tokens": 7},
                              "permission_denials": list(denials), "is_error": False}))
     return ev.parse_transcript(lines)
 
@@ -44,6 +45,8 @@ class TranscriptTests(unittest.TestCase):
         self.assertEqual(len(tr["tools"]), 1)
         self.assertEqual(tr["final"], REPORT)
         self.assertEqual(tr["cost_usd"], 0.5)
+        self.assertEqual(tr["usage"]["cache_creation_input_tokens"], 90)
+        self.assertEqual(tr["usage"]["cache_read_input_tokens"], 0)
         self.assertFalse(tr["is_error"])
         self.assertIn('DENIED Bash: {"command": "curl x"}', ev.tool_strings(tr))
 

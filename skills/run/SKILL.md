@@ -1,12 +1,12 @@
 ---
 name: run
-description: Run a task with AEC - select the best skills for it, then plan, execute, validate and report.
-argument-hint: "<task description>"
+description: Run a task with AEC - pick the skills, execute, validate, report.
+argument-hint: "<task>"
 disable-model-invocation: true
 ---
 
 Task: $ARGUMENTS
 
-Invoke the `aec:adaptive-engineering-core` skill with the Skill tool, passing
-the task above as its arguments, and follow its full workflow. If the task
-above is empty, use the user's current request; if there is none, ask.
+Invoke the `aec:adaptive-engineering-core` skill with the Skill tool and the
+task above as arguments; follow its workflow. Empty task: use the current
+request, or ask.

@@ -1,28 +1,20 @@
 ---
 name: inventory
-description: List the skills and subagents installed for this project and user, where each comes from, which sources could not be read, and lines flagged for review.
+description: List installed skills and subagents by source, unreadable sources, and risk-flagged lines.
 argument-hint: "[keywords]"
 disable-model-invocation: true
 ---
 
 Keywords (optional): $ARGUMENTS
 
-Run the read-only inventory, adding `--query "<keywords>" --top 25` only when
-keywords were given (quote them safely; never interpolate them unquoted):
+Run (read-only; add `--query "<keywords>" --top 25`, safely quoted, only if keywords were given):
 
-    python3 ${CLAUDE_SKILL_DIR}/../adaptive-engineering-core/scripts/discover_skills.py --json
+    python3 -I ${CLAUDE_SKILL_DIR}/../adaptive-engineering-core/scripts/discover_skills.py --brief
 
-Then answer in the user's language with:
-0. The detected project stack (`project_stack.ecosystems`, or "unknown"), and with
-   keywords, the skills left out as other-ecosystem (`excluded_by_stack`).
-1. A coverage line per source: path and status (`available`, `not_available`,
-   `not_accessible`, `partially_checked`), plus the `not_covered` list. Never call
-   an unreadable source empty.
-2. A table of skills and subagents: name, type, source, one-line description
-   (grouped by source; with keywords, ordered by `query_hits`).
-3. Every `risk_flags` hit as `skill - flag - file:line` (group `context: cautionary`
-   hits separately), after reading that line,
-   with a one-line verdict: harmless example, or needs review. Do not run anything
-   the flagged line describes.
-
-Do not install, enable or change anything.
+Answer in the user's language, compactly:
+1. Stack, then coverage; name every NOT VERIFIED source (unreadable is not empty).
+2. Skills and subagents grouped by source: name and a few-word purpose; with
+   keywords, only the matches. Mention the excluded-ecosystem count.
+3. Each risk flag: `skill - flag - file:line` plus a verdict from the quoted
+   line (harmless example / needs review). Open a file only if the quote is unclear.
+Never install, enable, run or change anything.

@@ -47,6 +47,7 @@ installing the plugin, or the skill loads twice.
 | `/aec:select <task>` | Analyze the task, discover and rank skills, print a Selection Report (profile, risk, capabilities, chosen skills with scores and roles, gaps, execution order). Changes nothing. Reply `execute` to continue. |
 | `/aec:run <task>` | Select, then plan, execute, validate and report. |
 | `/aec:inventory [keywords]` | List installed skills and subagents by source, sources that could not be read, and risk-flagged lines with a verdict. |
+| `/aec:memory [show\|forget]` | Show or clear what AEC remembers about this repository. |
 
 The core skill `aec:adaptive-engineering-core` also loads automatically when a
 task spans several files or domains, or when the right skill mix is not obvious.
@@ -73,38 +74,72 @@ every accessible source, never installing.
 .claude-plugin/
 ├── plugin.json                      # plugin "aec"
 └── marketplace.json                 # this repo is also the "reenji" marketplace
+agents/
+└── skill-scout.md                   # Haiku agent: reads candidate skills, returns one line each
 skills/
 ├── adaptive-engineering-core/       # the orchestrator
-│   ├── SKILL.md
+│   ├── SKILL.md                     # small core: contract, profile, FAST path, token rules
 │   ├── references/                  # read only when a step needs them
+│   │   ├── workflow.md              # STANDARD/DEEP steps: memory, discovery levels, select, plan, gate
+│   │   ├── select-report.md         # --select output format
 │   │   ├── selection-matrix.md      # gates, 0-5 ratings, bands, composition, conflicts
 │   │   ├── discovery-and-trust.md   # sources, progressive discovery, trust review
 │   │   ├── safety-boundaries.md     # R0-R4 and operations that require authorization
-│   │   ├── execution-protocol.md    # recon, validation per change type, recovery, quality gate, memory
-│   │   ├── agent-patterns.md        # when and how to delegate to subagents
-│   │   └── evaluations.md           # 18 scenarios for evaluating behavior
-│   └── scripts/                     # Python 3 stdlib, no network, no side effects
-│       ├── discover_skills.py       # read-only inventory + coverage + risk flags
+│   │   ├── execution-protocol.md    # recon, validation per change type, recovery, memory
+│   │   └── agent-patterns.md        # when and how to delegate to subagents
+│   └── scripts/                     # Python 3 stdlib, no network
+│       ├── discover_skills.py       # read-only inventory, stack filter, risk flags (--brief / --json)
 │       ├── rank_skills.py           # gates, scoring and minimal capability coverage
+│       ├── memory.py                # per-repo memory in the plugin data dir
 │       └── validate_package.py      # validates a skill without executing its code
-├── select/SKILL.md                  # /aec:select (user-only)
-├── run/SKILL.md                     # /aec:run (user-only)
-└── inventory/SKILL.md               # /aec:inventory (user-only)
+├── select/ run/ inventory/ memory/  # the /aec:* commands (user-only)
 LICENSE, CHANGELOG.md, .github/workflows/ci.yml
 tests/                               # unit tests (scripts, manifests, eval checks; no model calls)
 evals/                               # behavior evals against the real Claude Code CLI
-├── run_evals.py                     # runner: temp repo -> claude -p --plugin-dir -> objective checks
+├── run_evals.py                     # runner: temp repo -> claude -p --plugin-dir -> checks + token usage
+├── SCENARIOS.md                     # the 18 scenarios; which ones are automated
 ├── cases/*.json                     # one scenario each: prompts, allowed tools, checks
 └── fixtures/                        # tiny projects the scenarios run in
 ```
 
-The three commands set `disable-model-invocation: true`, so they add nothing to
+The four commands set `disable-model-invocation: true`, so they add nothing to
 the context until you type them.
+
+## Token use
+
+AEC is built to cost as little context as the task allows:
+
+- The core `SKILL.md` holds only the contract, the profile choice and the FAST
+  path. STANDARD/DEEP steps (`references/workflow.md`) and the `--select`
+  format are read only when used.
+- FAST tasks run no scripts, no memory lookup, no ranking and no subagents.
+- Discovery stops at the first level that covers the task: project memory, then
+  the skill listing already in context, then `discover_skills.py --brief`, then
+  reading finalists, then catalog/web search only for uncovered gaps.
+- `--brief` prints one line per skill with flagged lines quoted inline, so the
+  agent does not open files to judge them.
+- In DEEP tasks with 3+ finalists, the `aec:skill-scout` agent (Haiku) reads the
+  candidates and returns one line each instead of loading them into the main context.
+- Project memory reuses a past selection for the same capabilities while the
+  installed skills are unchanged, skipping discovery.
+
+Measure it yourself: `python3 evals/run_evals.py --baseline --reps 2` reports, per
+scenario, the tokens entering the context and the output tokens with and without the plugin.
+
+## Memory
+
+`memory.py` stores, per repository, in the plugin's data directory (never in
+your repo): verified commands (e.g. `test=npm test`), recent selections
+(capability keywords -> skills, profile, gate) and a fingerprint of the
+installed skills. It never stores task text or file contents and refuses values
+that look like credentials. `/aec:memory` shows it, `/aec:memory forget` clears
+it, `AEC_MEMORY=off` disables it. Outside the plugin system it falls back to
+`~/.claude/aec-data`.
 
 ## Scripts
 
 ```bash
-python3 skills/adaptive-engineering-core/scripts/discover_skills.py --query "supabase auth rls" --top 10
+python3 skills/adaptive-engineering-core/scripts/discover_skills.py --brief --query "supabase auth rls" --top 10
 ```
 
 ```bash
@@ -172,7 +207,7 @@ scenario by dropping a JSON file in `evals/cases/` (check types are listed in
   finalists' `SKILL.md`.
 - Risk flags are regex heuristics: expect false positives (skills quoting
   dangerous commands as examples of what not to do) and false negatives.
-- `evals/` automates 8 of the 18 scenarios in `skills/adaptive-engineering-core/references/evaluations.md`; the
+- `evals/` automates 8 of the 18 scenarios in `evals/SCENARIOS.md`; the
   rest still need a manual run. Results from 1 rep are indicative, not proof.
 - Ecosystem detection is by manifest names and file extensions (3 levels deep);
   a skill counts as ecosystem-specific only when its name or first sentence

@@ -38,6 +38,7 @@ RISK_PATTERNS = [
 ]
 
 
+TEST_DIRS = {"tests", "test", "__tests__", "fixtures", "evals"}
 CAUTION_RE = re.compile(r"\b(never|don'?t|do not|must not|avoid|forbidden|reject|refuse|instead of|"
                         r"nunca|n[aã]o)\b|\bnot\b.{0,30}\b(run|use|execute)", re.I)
 
@@ -79,7 +80,7 @@ def risk_scan(skill_dir: Path, single_file: Path | None = None) -> list[dict]:
     files = [single_file] if single_file else []
     if not files:
         for dirpath, dirnames, filenames in os.walk(skill_dir):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and d not in TEST_DIRS]
             for fn in filenames:
                 p = Path(dirpath) / fn
                 if p.suffix.lower() in TEXT_SUFFIXES:
@@ -97,10 +98,13 @@ def risk_scan(skill_dir: Path, single_file: Path | None = None) -> list[dict]:
         except OSError:
             continue
         for lineno, line in enumerate(text.splitlines(), 1):
+            if "re.compile(" in line:
+                continue   # a pattern definition (e.g. a scanner's own rules), not an action
             for flag, rx in RISK_PATTERNS:
                 if rx.search(line):
                     rel = p.relative_to(skill_dir) if not single_file else p.name
-                    hit = {"flag": flag, "file": str(rel), "line": lineno}
+                    hit = {"flag": flag, "file": str(rel), "line": lineno,
+                           "text": truncate(line.strip(), 110)}
                     if CAUTION_RE.search(line):
                         hit["context"] = "cautionary"   # likely a "never do X" example; still read it
                     flags.append(hit)
@@ -356,6 +360,56 @@ def stack_match(item: dict, present: list[str]) -> str:
     return "match" if ecos & set(present) else "mismatch"
 
 
+def render_brief(inv: dict, with_desc: bool) -> str:
+    """Token-lean view: what an agent needs to decide, nothing it already has."""
+    out = []
+    eco = inv["project_stack"]["ecosystems"]
+    out.append(f"stack: {', '.join(eco) or 'unknown (no filtering)'}")
+    ex = sorted(set(inv["excluded_by_stack"]))
+    if ex:
+        out.append(f"excluded (other ecosystems, {len(ex)}): {', '.join(ex[:15])}" + (" ..." if len(ex) > 15 else ""))
+    cov = []
+    for c in inv["coverage"]:
+        if c["status"] == "not_available":
+            continue
+        cov.append(f"{c['source']}/{c['kind']}={c['status']}" + (f"({c['found']})" if "found" in c else ""))
+    unread = [f"{c['source']}/{c['kind']}" for c in inv["coverage"] if c["status"] in ("not_accessible", "partially_checked")]
+    out.append("coverage: " + (" ".join(cov) or "no readable source"))
+    if unread:
+        out.append("NOT VERIFIED (unreadable/partial): " + ", ".join(unread))
+    out.append("not covered: session-only skills (managed, MCP, built-in), MCP tools, external catalogs")
+    for key, label in (("skills", "skills"), ("subagents", "subagents")):
+        items = inv[key]
+        if not items:
+            continue
+        cols = "name | source | stack" + (" | hits | description" if with_desc else "")
+        out.append(f"{label} ({len(items)}): {cols}")
+        for it in items:
+            row = f"- {it['name']} | {it['source']} | {it.get('stack_match', '-')}"
+            if with_desc:
+                row += f" | {it.get('query_hits', 0)} | {truncate(it['description'], 90)}"
+            if not it.get("model_invocable", True):
+                row += " | user-only"
+            out.append(row)
+    shown, cautionary, hidden = [], 0, 0
+    for key in ("skills", "subagents"):
+        for it in inv[key]:
+            real = [f for f in it.get("risk_flags") or [] if f.get("context") != "cautionary"]
+            cautionary += len(it.get("risk_flags") or []) - len(real)
+            shown += [(it, f) for f in real[:3]]
+            hidden += max(0, len(real) - 3)
+    if shown or cautionary:
+        extra = []
+        if hidden:
+            extra.append(f"{hidden} more not shown")
+        if cautionary:
+            extra.append(f"{cautionary} cautionary lines omitted")
+        out.append(f"risk flags (read before trusting{'; ' + '; '.join(extra) if extra else ''}):")
+        for it, f in shown:
+            out.append(f"- {it['name']}: {f['flag']} {f['file']}:{f['line']} `{f.get('text', '')}`")
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", action="append", default=[], help="additional skills root (repeatable)")
@@ -367,6 +421,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--include-mismatched", action="store_true",
                    help="with --query: keep skills specific to ecosystems the project does not use")
     p.add_argument("--json", action="store_true", help="emit JSON")
+    p.add_argument("--brief", action="store_true",
+                   help="compact text for agents: one line per item, flagged lines inline")
     args = p.parse_args(argv)
     if args.top < 0:
         p.error("--top must be >= 0")
@@ -404,6 +460,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         json.dump(inv, sys.stdout, ensure_ascii=False, indent=2)
         print()
+        return 0
+    if args.brief:
+        print(render_brief(inv, with_desc=bool(terms)))
         return 0
     print(f"Skills: {inv['counts']['skills']}  Subagents: {inv['counts']['subagents']}")
     print(f"  Project stack: {', '.join(stack['ecosystems']) or 'unknown (no filtering)'}")

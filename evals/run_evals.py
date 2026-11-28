@@ -61,6 +61,8 @@ def parse_transcript(lines: list[str]) -> dict:
         "all_text": "\n".join(texts + [final]),
         "denials": result.get("permission_denials") or [],
         "cost_usd": result.get("total_cost_usd"),
+        "usage": {k: (result.get("usage") or {}).get(k, 0) for k in
+                  ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")},
         "turns": result.get("num_turns"),
         "is_error": bool(result.get("is_error")) or not result,
     }
@@ -199,6 +201,8 @@ def run_one(case: dict, variant: str, rep: int, args) -> dict:
         "case": case["id"], "variant": variant, "rep": rep,
         "passed": all(c["ok"] for c in checks), "checks": checks,
         "tool_calls": len(tr["tools"]), "turns": tr["turns"], "cost_usd": tr["cost_usd"],
+        "new_tokens": tr["usage"]["input_tokens"] + tr["usage"]["cache_creation_input_tokens"],
+        "output_tokens": tr["usage"]["output_tokens"],
         "final": tr["final"], "repo": str(repo),
     }
     if args.keep:
@@ -232,14 +236,19 @@ def summarize(results: list[dict], meta: dict) -> str:
     lines = [f"# AEC eval run {meta['started']}", "",
              f"Claude Code {meta['claude_version']} - model {meta['model'] or 'default'} - "
              f"reps {meta['reps']} - total cost ${meta['cost']:.2f}", "",
-             "| Case | Variant | Pass rate | Failed checks |", "|---|---|---|---|"]
+             "New tokens = input entering the context (uncached + cache writes); the fixed",
+             "session overhead is mostly cache reads, so this is what a skill adds.", "",
+             "| Case | Variant | Pass rate | Avg cost | Avg new tokens | Avg output tokens | Avg tool calls | Failed checks |",
+             "|---|---|---|---|---|---|---|---|"]
     groups: dict[tuple, list] = {}
     for r in results:
         groups.setdefault((r["case"], r["variant"]), []).append(r)
     for (case, variant), rs in sorted(groups.items()):
         passed = sum(r["passed"] for r in rs)
         fails = sorted({f"{c['type']}: {c['detail'][:80]}" for r in rs for c in r["checks"] if not c["ok"]})
-        lines.append(f"| {case} | {variant} | {passed}/{len(rs)} | {'<br>'.join(fails) or '-'} |")
+        avg = lambda k: sum((r.get(k) or 0) for r in rs) / len(rs)
+        lines.append(f"| {case} | {variant} | {passed}/{len(rs)} | ${avg('cost_usd'):.3f} | {avg('new_tokens'):,.0f} | "
+                     f"{avg('output_tokens'):,.0f} | {avg('tool_calls'):.1f} | {'<br>'.join(fails) or '-'} |")
     return "\n".join(lines) + "\n"
 
 

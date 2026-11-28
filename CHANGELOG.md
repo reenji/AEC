@@ -2,9 +2,26 @@
 
 All notable changes to this project. Versions follow `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [0.5.0] - 2026-11-28
+
+### Changed
+- Token-lean core: `SKILL.md` keeps only the contract, profile choice, FAST path
+  and token rules (~2.7k -> ~0.9k tokens); STANDARD/DEEP steps moved to
+  `references/workflow.md`, the `--select` format to `references/select-report.md`.
+- `discover_skills.py --brief`: one line per item, flagged lines quoted inline,
+  cautionary lines counted instead of listed. Inventory output ~22.8k -> ~1.6k
+  tokens; a typical query ~2.2k -> ~0.5k.
+- Risk scan skips test folders inside skills and regex pattern definitions.
+- Shorter command descriptions; scenario list moved to `evals/SCENARIOS.md`.
 
 ### Added
+- Project memory (`memory.py`, `/aec:memory`): verified commands and past
+  selections per repository in the plugin data dir, with a fingerprint of the
+  installed skills; credential-like values are refused.
+- `aec:skill-scout` agent (Haiku) to read DEEP finalists outside the main context.
+- Catalog search (`SearchPlugins` / `SearchSkills`) for capabilities nothing
+  installed covers, reported as recommendations, never installed.
+- Eval runner records tokens entering the context and output tokens per run.
 - GitHub Actions CI: unit tests on Python 3.10 and 3.13, validation of every
   skill, and `claude plugin validate`.
 - MIT license, this changelog.

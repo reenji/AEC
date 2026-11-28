@@ -73,14 +73,15 @@ tests added/updated where needed; relevant checks run; docs consistent;
 residual risks listed. Status: PASS / PARTIAL / FAIL / BLOCKED. No invented
 quality percentages.
 
-## Memory (optional, only with real value)
+## Memory
 
-Three kinds: the conversation (always), project files, and a persistence tool
-if the session actually has one. Write durable notes only for stable, verified
-facts that save future work (validated test command, confirmed convention,
-architecture decision, reproducible pitfall), only where the project/user
-allows, and never with secrets or personal data. Include date and how to
-re-verify. Do not create `.aec/` folders, logs or telemetry by default.
+`scripts/memory.py` keeps, per repository and outside it (plugin data dir),
+verified commands and recent selections (capability keywords -> skills, profile,
+gate) plus a fingerprint of installed skills. Record only after STANDARD/DEEP
+work that taught something reusable; never task text, file contents or
+secrets (the script refuses credential-like values). `AEC_MEMORY=off` disables
+it; `/aec:memory forget` clears a repository. Treat a stored command as a hint:
+if it fails, re-derive it from the project files and record the new one.
 
 ## Report template
 
