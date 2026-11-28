@@ -8,6 +8,11 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 - GitHub Actions CI: unit tests on Python 3.10 and 3.13, validation of every
   skill, and `claude plugin validate`.
 - MIT license, this changelog.
+- Eval cases `clear_feature_run` and `vague_feature_run`: AEC alongside another
+  workflow plugin (Superpowers). Measured 5/5 runs with AEC using no competing
+  workflow skill and asking about the missing premise; without AEC, 1/2 runs
+  invoked brainstorming and 1/2 built discounts on a cart with no prices. No
+  coexistence rule was added to the skill, since no failure was observed with it.
 
 ## [0.4.0] - 2026-11-27
 
