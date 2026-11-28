@@ -1,6 +1,6 @@
 ---
 name: skill-scout
-description: Reads candidate SKILL.md files for an AEC selection and returns one compact line per candidate, so the main agent does not load them. Use only when AEC asks for it.
+description: Rates candidate SKILL.md files for AEC, one line each. Only when AEC asks.
 tools: Read, Grep, Glob
 model: haiku
 ---

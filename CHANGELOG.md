@@ -4,6 +4,12 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 
 ## [0.5.0] - 2026-11-28
 
+### Fixed (found by the post-change eval run)
+- FAST path again reports failures unrelated to the change as pre-existing.
+- DEEP makes one discovery call and at most one catalog call (was up to 14 tool calls).
+- Eval cases allow `python` as well as `python3`; the bugfix case had failed
+  because the model's `python -m unittest` was blocked, not because of the skill.
+
 ### Changed
 - Token-lean core: `SKILL.md` keeps only the contract, profile choice, FAST path
   and token rules (~2.7k -> ~0.9k tokens); STANDARD/DEEP steps moved to

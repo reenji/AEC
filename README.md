@@ -123,6 +123,25 @@ AEC is built to cost as little context as the task allows:
 - Project memory reuses a past selection for the same capabilities while the
   installed skills are unchanged, skipping discovery.
 
+Measured on 2026-11-28 (Claude Code 2.1.332, same machine and plugins, 2 runs
+per scenario unless noted):
+
+| Measure | 0.4.0 | 0.5.0 |
+|---|---|---|
+| Core skill loaded on use (`claude plugin details`) | ~3.7k tokens | ~1.1k |
+| Always-on per session (all components) | ~273 | ~289 (adds `/aec:memory` and the scout agent) |
+| `/aec:inventory` script output | ~22.8k | ~1.6k |
+| Discovery query output | ~2.2k | ~0.5k |
+| Extra tokens vs. no plugin, summed over the 10 scenarios | ~41.7k | ~28.8k (-31%) |
+| Extra tokens on FAST scenarios (typo fix, select) | ~4.5k | ~2.4k |
+| DEEP `/aec:select` with a matching project memory (1 run) | ~40.3k new tokens, $0.51 | ~26.7k, $0.34 |
+
+Trade-off: a DEEP `/aec:select` without memory now costs more than in 0.4.0
+(~40k vs ~34k new tokens) because it also checks project memory and the plugin
+catalog for gaps. The first DEEP run on a repository pays that; repeats reuse
+the stored selection. Pass rates stayed 20/20 for the plugin across the 10
+scenarios.
+
 Measure it yourself: `python3 evals/run_evals.py --baseline --reps 2` reports, per
 scenario, the tokens entering the context and the output tokens with and without the plugin.
 
