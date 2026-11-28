@@ -17,9 +17,9 @@ printed in the "Paths" line of SKILL.md. Run scripts with `python3 -I`.
 |---|---|---|
 | M | `python3 -I <skill>/scripts/memory.py get --data-dir "<data>"` - stored test/lint commands and recent selections for this repo | always (STANDARD/DEEP) |
 | 0 | the skill/agent/MCP listings already in context | always |
-| 1 | `python3 -I <skill>/scripts/discover_skills.py --brief --query "<capability keywords>" --top 12` | Level 0 leaves a capability uncertain, or you need paths/risk flags |
+| 1 | one call with all capability keywords: `python3 -I <skill>/scripts/discover_skills.py --brief --query "<k1 k2 k3>" --top 12` | Level 0 leaves a capability uncertain, or you need paths/risk flags |
 | 2 | read finalists' `SKILL.md`; DEEP with 3+ finalists -> `aec:skill-scout` agent reads them and returns one line each | before relying on a finalist |
-| 3 | catalog search for **uncovered** capabilities: `SearchPlugins` / `SearchSkills` (load with ToolSearch if deferred), 1 call per gap, max 2 | DEEP, gap remains |
+| 3 | one catalog call for the most central **uncovered** capability: `SearchPlugins` (load with ToolSearch if deferred) | DEEP, and the gap is central to the task |
 | 4 | official docs on the web for the exact version | DEEP, gap remains, web tools exist |
 
 - Memory reuse: if `get` prints `fingerprint: same` and a selection whose

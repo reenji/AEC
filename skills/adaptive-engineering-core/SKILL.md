@@ -33,8 +33,9 @@ as given, even if it looks unexpanded; the memory script falls back on its own).
 
 Risk R3/R4 (sensitive or irreversible) forces DEEP. Re-profile on new evidence.
 
-**FAST path:** read the target, make the minimal edit, run the cheapest relevant
-check, report in 2-3 lines. No scripts, no memory, no ranking, no subagents.
+**FAST path:** read the target, make the minimal edit, run one cheap relevant
+check, report in 2-3 lines. Failures unrelated to your change: leave them and
+name them as pre-existing. No scripts, no memory, no ranking, no subagents.
 
 ## 2. Modes
 - `--select <task>`: profile -> analyze -> discover -> select, then print the
