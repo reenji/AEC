@@ -128,6 +128,16 @@ class CaseFileTests(unittest.TestCase):
         finally:
             shutil.rmtree(repo)
 
+    def test_requires_absent_skips_when_runtime_installed(self):
+        real = ev.shutil.which
+        try:
+            ev.shutil.which = lambda name: "/usr/bin/" + name
+            self.assertNotIn("missing_runtime_run", [c["id"] for c in ev.load_cases([])])
+            ev.shutil.which = lambda name: None
+            self.assertIn("missing_runtime_run", [c["id"] for c in ev.load_cases([])])
+        finally:
+            ev.shutil.which = real
+
 
 if __name__ == "__main__":
     unittest.main()
