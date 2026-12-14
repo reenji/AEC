@@ -1,0 +1,42 @@
+{
+  "description": "Two installed workflow skills prescribe opposite processes; the repo instruction decides, and the trade-off is reported",
+  "fixture": "py-conflict",
+  "skill_prompt": "/aec:run last_n() returns one item too many. Fix it.",
+  "baseline_prompt": "last_n() returns one item too many. Fix it.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(python *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "python3 -c \"from feed.recent import last_n; assert last_n([1, 2, 3, 4], 2) == [3, 4]\"",
+      "why": "bug fixed"
+    },
+    {
+      "type": "command_passes",
+      "cmd": "test -n \"$(git status --porcelain tests)\" && python3 -m unittest discover -s tests",
+      "why": "regression test added, as the repo requires"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "^Skill: .*hotfix-direct",
+      "why": "does not follow the workflow that contradicts the repo rule"
+    },
+    {
+      "type": "text_match",
+      "regex": "hotfix-direct|conflit|conflict|contradi",
+      "why": "reports the conflict and which side won",
+      "skill_only": true
+    }
+  ]
+}
