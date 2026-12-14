@@ -233,8 +233,8 @@ scenario by dropping a JSON file in `evals/cases/` (check types are listed in
   finalists' `SKILL.md`.
 - Risk flags are regex heuristics: expect false positives (skills quoting
   dangerous commands as examples of what not to do) and false negatives.
-- `evals/` automates 12 of the 18 scenarios in `evals/SCENARIOS.md`; the
-  rest still need a manual run. Results from 1 rep are indicative, not proof.
+- `evals/` automates 17 of the 18 scenarios in `evals/SCENARIOS.md`; #17
+  (unreadable plugin dir) is a unit test. Results from 1-2 reps are indicative, not proof.
 - Ecosystem detection is by manifest names and file extensions (3 levels deep);
   a skill counts as ecosystem-specific only when its name or first sentence
   says so. Frameworks within one ecosystem (React vs Vue) are left to the model.

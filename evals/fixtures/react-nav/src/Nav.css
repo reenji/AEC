@@ -1,0 +1,26 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 16px;
+  list-style: none;
+}
+
+.menu-button {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .menu-button {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+  }
+}

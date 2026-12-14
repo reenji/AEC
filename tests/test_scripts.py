@@ -131,6 +131,22 @@ class DiscoverTests(unittest.TestCase):
             self.assertEqual(status[("personal", "agents", str(locked))], "not_accessible")
         self.assertTrue(inv["not_covered"])
 
+    def test_unreadable_plugin_dir_is_reported_not_skipped(self):
+        # SCENARIOS.md #17: an unreadable plugin dir must not read as "no plugin skills".
+        if os.geteuid() == 0:
+            self.skipTest("root can read mode-000 dirs")
+        plugins = self.home / ".claude" / "plugins"
+        os.chmod(plugins, 0)
+        try:
+            inv = self.inventory()
+        finally:
+            os.chmod(plugins, 0o755)
+        plugin_cov = [c["status"] for c in inv["coverage"] if c["source"] == "plugin"]
+        self.assertTrue(plugin_cov)
+        self.assertTrue(all(s == "not_accessible" for s in plugin_cov))
+        self.assertTrue(inv["not_covered"])
+        self.assertIn("supabase-auth", {s["name"] for s in inv["skills"]})   # other sources still scanned
+
     def test_stops_at_git_root(self):
         write(self.tmp / ".claude/skills/outside/SKILL.md", "---\nname: outside\ndescription: x\n---\n")
         sub = self.proj / "pkg"

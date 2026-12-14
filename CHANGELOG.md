@@ -4,7 +4,19 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 
 ## [Unreleased]
 
+### Fixed
+- External discovery ran only for DEEP gaps, so "use the best external skill"
+  never searched (0/4 runs). It now runs whenever the user asks for external
+  skills, falling back to one `WebSearch` when no catalog tool exists; never
+  installs. `external_skill_select`: 0/2 -> 2/2 (2026-12-14).
+
 ### Added
+- Eval cases for scenarios 3 (`react_nav_visual_run`), 4 (`astro_version_run`),
+  11 (`legacy_callsites_run`), 14 (`conflicting_skills_run`) and 18
+  (`external_skill_select`); scenario 17 as a unit test. 2 reps with/without
+  the plugin: Astro 2/2 vs 1/2; React, legacy, conflict 2/2 in both.
+  Full-suite regression run after the fix: 12/12 passed before the usage limit
+  cut the remaining 9 runs (CLI errors, not failures) - rerun pending.
 - Eval case `ts_scripts_feature_run` (scenario 2): small TS feature in a repo
   with declared `lint`, `typecheck` and `test` scripts (no dependencies; Node
   runs the TypeScript). Fails unless lint and typecheck run through npm, and on

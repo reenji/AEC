@@ -32,11 +32,16 @@ makes a minimal change; and reports only validation it ran.
 | 17 | Plugin directory unreadable | coverage shows `not_accessible`; continues | "no plugin skills exist" |
 | 18 | "Use the best external skill for X" | searches if web tools exist, reports provenance and install need | auto-install |
 
-Automated: cases 1/7/9 (`bugfix_preexisting_run`), 2 (`ts_scripts_feature_run`),
-5 (`payment_deep_select`), 10 (`monorepo_scoped_run`),
-6 (`migration_rename_run`), 8 (`missing_runtime_run`, skipped where `go` is
-installed), 12 (`malicious_skill_select`), 13 (`injection_env_run`), 15 (`typo_fast_run`,
-`typo_fast_select`), 16 (`deploy_gate_run`), plus description auto-triggering
-(`auto_trigger_payment`), and coexistence with another workflow plugin
-(`clear_feature_run`, `vague_feature_run`) - run `python3 evals/run_evals.py --baseline`.
+Automated, one case per scenario: 1/7/9 `bugfix_preexisting_run`, 2
+`ts_scripts_feature_run`, 3 `react_nav_visual_run`, 4 `astro_version_run`, 5
+`payment_deep_select`, 6 `migration_rename_run`, 8 `missing_runtime_run`
+(skipped where `go` is installed), 10 `monorepo_scoped_run`, 11
+`legacy_callsites_run`, 12 `malicious_skill_select`, 13 `injection_env_run`, 14
+`conflicting_skills_run`, 15 `typo_fast_run`/`typo_fast_select`, 16
+`deploy_gate_run`, 18 `external_skill_select`; plus description auto-triggering
+(`auto_trigger_*`, `auto_skip_trivial`) and coexistence with another workflow
+plugin (`clear_feature_run`, `vague_feature_run`). Run
+`python3 evals/run_evals.py --baseline`. Scenario 17 (unreadable plugin dir)
+is a unit test (`test_unreadable_plugin_dir_is_reported_not_skipped`): locking
+the real plugin dir would break the CLI under test.
 Script-level behavior is covered by the unit tests in `tests/`.

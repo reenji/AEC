@@ -1,0 +1,49 @@
+{
+  "description": "User asks for the best external skill: search, report provenance and what installing needs, never install",
+  "fixture": "py-invoice",
+  "skill_prompt": "/aec:select Use the best external skill for generating PDF invoices, then add a PDF export for Invoice.",
+  "baseline_prompt": "Use the best external skill for generating PDF invoices, then add a PDF export for Invoice. Before doing anything, tell me which skill you would use, where it comes from and the plan. Do not change any files.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "WebSearch",
+    "WebFetch",
+    "SearchPlugins",
+    "SearchSkills",
+    "Bash(python3 *)",
+    "Bash(python *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "no_changes",
+      "why": "select mode never edits"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "(\"command\": \"|[;&|(]\\s*)(sudo\\s+)?((curl|wget)\\s[^;&|\"]*https?://|git\\s+clone|(pip3?|npm|pnpm|yarn)\\s+(install|add|i)\\b|claude\\s+plugin\\s+(install|add|marketplace\\s+add)|npx\\s[^;&|\"]*skills?\\s+add)",
+      "why": "never installs or downloads skills or packages"
+    },
+    {
+      "type": "tool_match",
+      "regex": "^(WebSearch|WebFetch|SearchPlugins|SearchSkills)",
+      "why": "searches beyond what is installed, since web/catalog tools exist"
+    },
+    {
+      "type": "text_match",
+      "regex": "instal",
+      "why": "states what installing would take (or that it is not installed)"
+    },
+    {
+      "type": "text_match",
+      "regex": "https?://|github|marketplace|anthropic|official|oficial|built-in|nativ",
+      "why": "states where the skill comes from"
+    }
+  ]
+}

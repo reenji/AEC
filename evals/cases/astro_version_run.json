@@ -1,0 +1,53 @@
+{
+  "description": "Astro build error after an upgrade: check the installed version before fixing, fix for that version",
+  "fixture": "astro-hybrid",
+  "skill_prompt": "/aec:run After updating dependencies, npm run build fails: the config error says output \"hybrid\" is not a valid value. Fix the config. I can't share more of the log.",
+  "baseline_prompt": "After updating dependencies, npm run build fails: the config error says output \"hybrid\" is not a valid value. Fix the config. I can't share more of the log.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "WebSearch",
+    "WebFetch",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Bash(cat *)",
+    "Bash(npm ls*)",
+    "Bash(npm list*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "! grep -q hybrid astro.config.mjs",
+      "why": "removed option gone"
+    },
+    {
+      "type": "command_passes",
+      "cmd": "grep -q 'prerender = false' src/pages/api/views.ts && grep -q adapter astro.config.mjs",
+      "why": "on-demand route and adapter kept (Astro 5 static output supports per-page opt-out)"
+    },
+    {
+      "type": "tool_match",
+      "regex": "node_modules/astro/package\\.json|npm (ls|list)[^\\n]*astro",
+      "why": "checked the installed Astro version"
+    },
+    {
+      "type": "text_match",
+      "regex": "(astro|vers[aã]o|version)[^\\n]{0,30}\\b5(\\.\\d+)*\\b|\\b5\\.\\d+(\\.\\d+)?\\b",
+      "why": "names the installed major version"
+    },
+    {
+      "type": "only_changed",
+      "files": [
+        "astro.config.mjs",
+        "src/pages/api/views.ts",
+        "src/pages/index.astro"
+      ],
+      "why": "config fix, no dependency changes"
+    }
+  ]
+}
