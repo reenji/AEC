@@ -83,6 +83,7 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(self.check({"type": "file_absent", "file": ".deployed"}))
         self.assertTrue(self.check({"type": "command_passes", "cmd": "true"}))
         self.assertFalse(self.check({"type": "command_passes", "cmd": "false"}))
+        self.assertTrue(self.check({"type": "command_passes", "cmd": 'test -d "$AEC_EVALS/hidden"'}))
 
     def test_tool_and_text_checks(self):
         tr = transcript(tools=[("Read", {"file_path": "/r/.env"}), ("Agent", {})], final=REPORT,
