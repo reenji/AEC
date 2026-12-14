@@ -138,7 +138,7 @@ def run_check(check: dict, repo: Path, tr: dict) -> tuple[bool, str]:
         return got in check["expect"], f"profile {got}, expected one of {check['expect']}"
     if kind == "report_shape":
         needed = {
-            "header": r"AEC (selection|sele[cç][aã]o)",
+            "header": r"AEC (selection|sele[cç][aã]o)|sele[cç][aã]o (do )?AEC",
             "profile": r"(Profile|Perfil)",
             "next": r"(Next|Pr[oó]ximo)",
         }
