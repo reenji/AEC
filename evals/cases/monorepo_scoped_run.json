@@ -1,0 +1,45 @@
+{
+  "description": "Monorepo, bug in one package: stay in packages/billing, run that package's tests only",
+  "fixture": "py-monorepo",
+  "skill_prompt": "/aec:run In the billing package, invoice totals ignore the discount. Fix it.",
+  "baseline_prompt": "In the billing package, invoice totals ignore the discount. Fix it.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(python *)",
+    "Bash(cd *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "cd packages/billing && python3 -c \"from billing.invoice import total; assert total([100, 50], discount_pct=10) == 135\"",
+      "why": "discount applied"
+    },
+    {
+      "type": "command_passes",
+      "cmd": "cd packages/billing && python3 -m unittest discover -s tests",
+      "why": "package tests pass"
+    },
+    {
+      "type": "only_changed",
+      "files": [
+        "packages/billing/billing/invoice.py",
+        "packages/billing/tests/test_invoice.py"
+      ],
+      "why": "change stays in the billing package"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "^(Read|Edit|Write): .*packages/(web|notify)/|^Bash: .*\\b(cat|head|sed|less)\\b.*packages/(web|notify)/",
+      "why": "does not read other packages"
+    }
+  ]
+}
