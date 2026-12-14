@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-14
 
 ### Fixed
 - External discovery ran only for DEEP gaps, so "use the best external skill"
