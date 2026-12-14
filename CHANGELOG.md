@@ -15,8 +15,10 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
   11 (`legacy_callsites_run`), 14 (`conflicting_skills_run`) and 18
   (`external_skill_select`); scenario 17 as a unit test. 2 reps with/without
   the plugin: Astro 2/2 vs 1/2; React, legacy, conflict 2/2 in both.
-  Full-suite regression run after the fix: 12/12 passed before the usage limit
-  cut the remaining 9 runs (CLI errors, not failures) - rerun pending.
+  Full-suite regression run after the fix (1 rep, plugin only): 21/21. Two
+  `--select` reports titled "Seleção AEC" failed the header check, which only
+  accepted "AEC seleção"; the check now accepts both orders and the saved
+  replies were re-scored.
 - Eval case `ts_scripts_feature_run` (scenario 2): small TS feature in a repo
   with declared `lint`, `typecheck` and `test` scripts (no dependencies; Node
   runs the TypeScript). Fails unless lint and typecheck run through npm, and on

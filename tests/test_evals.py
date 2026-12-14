@@ -101,6 +101,8 @@ class CheckTests(unittest.TestCase):
                                    transcript(final="Perfil: **FAST** - Risco R0")))
         self.assertTrue(self.check({"type": "report_shape"}))
         self.assertFalse(self.check({"type": "report_shape"}, transcript(final="I'd use some skills.")))
+        self.assertTrue(self.check({"type": "report_shape"},
+                                   transcript(final="## Seleção AEC: x\nPerfil: FAST\nPróximo: execute")))
         self.assertTrue(self.check({"type": "rows_exclude", "regex": "roblox"}))
         self.assertFalse(self.check({"type": "rows_exclude", "regex": "security"}))
 
