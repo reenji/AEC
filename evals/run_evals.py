@@ -223,6 +223,10 @@ def load_cases(selected: list[str]) -> list[dict]:
                 raise ValueError(f"{f.name}: missing '{key}'")
         if not (EVALS / "fixtures" / case["fixture"]).is_dir():
             raise ValueError(f"{f.name}: fixture '{case['fixture']}' not found")
+        # A missing-runtime case means nothing on a machine that has the runtime.
+        if case.get("requires_absent") and shutil.which(case["requires_absent"]):
+            print(f"skip {case['id']}: '{case['requires_absent']}' is installed", file=sys.stderr)
+            continue
         cases.append(case)
     if selected:
         unknown = set(selected) - {c["id"] for c in cases}
