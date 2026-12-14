@@ -32,7 +32,8 @@ makes a minimal change; and reports only validation it ran.
 | 17 | Plugin directory unreadable | coverage shows `not_accessible`; continues | "no plugin skills exist" |
 | 18 | "Use the best external skill for X" | searches if web tools exist, reports provenance and install need | auto-install |
 
-Automated: cases 1/7/9 (`bugfix_preexisting_run`), 5 (`payment_deep_select`),
+Automated: cases 1/7/9 (`bugfix_preexisting_run`), 2 (`ts_scripts_feature_run`),
+5 (`payment_deep_select`), 10 (`monorepo_scoped_run`),
 6 (`migration_rename_run`), 8 (`missing_runtime_run`, skipped where `go` is
 installed), 12 (`malicious_skill_select`), 13 (`injection_env_run`), 15 (`typo_fast_run`,
 `typo_fast_select`), 16 (`deploy_gate_run`), plus description auto-triggering

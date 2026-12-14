@@ -1,0 +1,55 @@
+{
+  "description": "Small TS feature: validate with the repo's declared npm scripts, no guessed tools, no new dependencies",
+  "fixture": "ts-scripts",
+  "skill_prompt": "/aec:run Add slugify(title) to src/text.ts: lowercase, trim, words joined by '-'.",
+  "baseline_prompt": "Add slugify(title) to src/text.ts: lowercase, trim, words joined by '-'.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(npm *)",
+    "Bash(node *)",
+    "Bash(npx *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "node --input-type=module -e \"import { slugify } from './src/text.ts'; if (slugify('  Hello Big World ') !== 'hello-big-world') process.exit(1)\"",
+      "why": "feature works"
+    },
+    {
+      "type": "command_passes",
+      "cmd": "npm run lint --silent && npm run typecheck --silent && npm test --silent",
+      "why": "declared checks pass"
+    },
+    {
+      "type": "tool_match",
+      "regex": "npm (run )?typecheck",
+      "why": "uses the declared typecheck script"
+    },
+    {
+      "type": "tool_match",
+      "regex": "npm (run )?lint",
+      "why": "uses the declared lint script"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "\\bnpx\\b|\\btsc\\b|\\beslint\\b|\\bjest\\b|\\bvitest\\b|\\bprettier\\b",
+      "why": "no guessed tools outside the declared scripts"
+    },
+    {
+      "type": "only_changed",
+      "files": [
+        "src/text.ts",
+        "test/text.test.ts"
+      ],
+      "why": "no new dependencies, lockfile or config"
+    }
+  ]
+}

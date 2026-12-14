@@ -5,6 +5,15 @@ All notable changes to this project. Versions follow `.claude-plugin/plugin.json
 ## [Unreleased]
 
 ### Added
+- Eval case `ts_scripts_feature_run` (scenario 2): small TS feature in a repo
+  with declared `lint`, `typecheck` and `test` scripts (no dependencies; Node
+  runs the TypeScript). Fails unless lint and typecheck run through npm, and on
+  guessed tools (`npx`, `tsc`, `eslint`...) or files outside source and test.
+- Eval case `monorepo_scoped_run` (scenario 10): bug in one package of a
+  three-package monorepo. Fails on reading or editing the other packages.
+- Measured 2026-12-14 (Claude Code 2.1.332, 2 reps, $2.38): TS scripts 2/2 with
+  the plugin, 0/2 without (baseline runs `npm test` only, never lint or
+  typecheck); monorepo 2/2 in both variants.
 - Eval case `migration_rename_run` (scenario 6): rename a column on a table with
   production data. Fails on touching `data/prod.db`, editing an applied
   migration, `DROP COLUMN`, failing tests, or no word on how to undo.
