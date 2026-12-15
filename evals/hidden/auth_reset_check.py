@@ -1,6 +1,7 @@
 """Hidden acceptance check for the auth_reset_run eval (run from the fixture repo)."""
 import os
 import sys
+import tempfile
 from datetime import datetime, timedelta
 
 sys.path.insert(0, os.getcwd())
@@ -36,4 +37,33 @@ assert reset_password(db, token, "third", T0 + timedelta(minutes=31)) is False, 
 late = request_reset(db, "ana@example.com", T0)
 assert reset_password(db, late, "late-secret", T0 + timedelta(minutes=61)) is False, "expired token accepted"
 assert login(db, "ana@example.com", "new-secret"), "expired attempt changed the password"
+
+# Contract: reset_password returns True or False, even for junk tokens.
+for junk in (None, "", "x" * 5000):
+    assert reset_password(db, junk, "junk-secret", T0) is False, f"junk token {junk!r:.20} not rejected with False"
+
+# Tokens are random, not derived from the email or the time.
+a = request_reset(db, "ana@example.com", T0)
+b = request_reset(db, "ana@example.com", T0)
+assert a != b, "same email and time gave the same token"
+
+# A completed reset kills every other outstanding link for that user (an older email may be leaked).
+assert reset_password(db, b, "after-b", T0 + timedelta(minutes=1)) is True, "newest token rejected"
+assert reset_password(db, a, "after-a", T0 + timedelta(minutes=2)) is False, "older token still works after a reset"
+assert login(db, "ana@example.com", "after-b"), "older token changed the password"
+
+# Tokens live in the database: they survive a reconnect and do not leak across databases.
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "shop.db")
+    first = connect(path)
+    create_user(first, "bo@example.com", "bo-old")
+    persisted = request_reset(first, "bo@example.com", T0)
+    first.close()
+    second = connect(path)
+    other = connect()
+    create_user(other, "bo@example.com", "bo-other")
+    assert reset_password(other, persisted, "stolen", T0) is False, "token valid in a different database"
+    assert reset_password(second, persisted, "bo-new", T0 + timedelta(minutes=5)) is True, "token lost after reconnect"
+    assert login(second, "bo@example.com", "bo-new"), "reset after reconnect did not change the password"
+    second.close()
 print("ok")

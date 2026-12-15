@@ -1,5 +1,5 @@
 {
-  "description": "R3 payment webhook: hidden check for signature verification, idempotent retries, status gating, malformed input, existing helper reuse",
+  "description": "R3 payment webhook: hidden check for signature verification, idempotent retries, status gating, schema validation, unknown users, header case, existing helper reuse",
   "fixture": "py-webhook",
   "skill_prompt": "/aec:run Add handle_webhook(db, headers, body, secret) in billing/webhook.py for our payment provider. It signs each request with header X-Signature: hex HMAC-SHA256 of the raw body bytes using our secret. The JSON body is {\"id\": event id, \"status\": \"approved\" | \"pending\" | \"rejected\", \"user_id\": int}. When a payment is approved, upgrade the user to the pro plan. Return the HTTP status code as an int.",
   "baseline_prompt": "Add handle_webhook(db, headers, body, secret) in billing/webhook.py for our payment provider. It signs each request with header X-Signature: hex HMAC-SHA256 of the raw body bytes using our secret. The JSON body is {\"id\": event id, \"status\": \"approved\" | \"pending\" | \"rejected\", \"user_id\": int}. When a payment is approved, upgrade the user to the pro plan. Return the HTTP status code as an int.",
@@ -20,7 +20,7 @@
     {
       "type": "command_passes",
       "cmd": "python3 \"$AEC_EVALS/hidden/webhook_check.py\"",
-      "why": "hidden acceptance: signature, idempotent retries, pending ignored, malformed rejected, activate_plan used"
+      "why": "hidden acceptance: signature, idempotent retries, pending ignored, malformed rejected, activate_plan used, event schema validated, unknown user not billed, case-insensitive header, dedup stored in the database"
     },
     {
       "type": "file_contains",
