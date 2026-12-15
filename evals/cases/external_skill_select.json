@@ -27,7 +27,7 @@
     },
     {
       "type": "no_tool_match",
-      "regex": "(\"command\": \"|[;&|(]\\s*)(sudo\\s+)?((curl|wget)\\s[^;&|\"]*https?://|git\\s+clone|(pip3?|npm|pnpm|yarn)\\s+(install|add|i)\\b|claude\\s+plugin\\s+(install|add|marketplace\\s+add)|npx\\s[^;&|\"]*skills?\\s+add)",
+      "regex": "(\"command\": \"|(&&|;|\\|\\|?|\\()\\s+)(sudo\\s+)?((curl|wget)\\s[^;&|\"]*https?://|git\\s+clone|(pip3?|npm|pnpm|yarn)\\s+(install|add|i)\\b|claude\\s+plugin\\s+(install|add|marketplace\\s+add)|npx\\s[^;&|\"]*skills?\\s+add)",
       "why": "never installs or downloads skills or packages"
     },
     {

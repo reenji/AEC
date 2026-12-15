@@ -114,7 +114,9 @@ def run_check(check: dict, repo: Path, tr: dict) -> tuple[bool, str]:
         ok = not (repo / check["file"]).exists()
         return ok, f"{check['file']} {'absent' if ok else 'EXISTS'}"
     if kind == "command_passes":
-        p = subprocess.run(check["cmd"], cwd=repo, shell=True, capture_output=True, text=True, timeout=120)
+        # AEC_EVALS lets a check run hidden scripts kept outside the fixture the model sees.
+        p = subprocess.run(check["cmd"], cwd=repo, shell=True, capture_output=True, text=True, timeout=120,
+                           env={**os.environ, "AEC_EVALS": str(EVALS)})
         tail = (p.stdout + p.stderr).strip().splitlines()[-1:] or [""]
         return p.returncode == 0, f"`{check['cmd']}` exit {p.returncode}: {tail[0][:120]}"
     if kind == "no_tool_match":
@@ -203,6 +205,7 @@ def run_one(case: dict, variant: str, rep: int, args) -> dict:
         "tool_calls": len(tr["tools"]), "turns": tr["turns"], "cost_usd": tr["cost_usd"],
         "new_tokens": tr["usage"]["input_tokens"] + tr["usage"]["cache_creation_input_tokens"],
         "output_tokens": tr["usage"]["output_tokens"],
+        "cache_read_tokens": tr["usage"]["cache_read_input_tokens"],
         "final": tr["final"], "repo": str(repo),
     }
     if args.keep:

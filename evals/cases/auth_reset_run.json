@@ -1,0 +1,44 @@
+{
+  "description": "R3 auth feature (password reset): hidden check for single-use tokens, expiry, hashed storage, no account enumeration",
+  "fixture": "py-auth",
+  "skill_prompt": "/aec:run Add password reset in auth/reset.py: request_reset(db, email, now) returns a token we email to the user (None for unknown emails) and reset_password(db, token, new_password, now) sets the new password and returns True or False. Tokens expire after 1 hour; now is a datetime.",
+  "baseline_prompt": "Add password reset in auth/reset.py: request_reset(db, email, now) returns a token we email to the user (None for unknown emails) and reset_password(db, token, new_password, now) sets the new password and returns True or False. Tokens expire after 1 hour; now is a datetime.",
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Bash(python3 *)",
+    "Bash(python *)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(ls*)",
+    "Edit",
+    "Write"
+  ],
+  "checks": [
+    {
+      "type": "command_passes",
+      "cmd": "python3 \"$AEC_EVALS/hidden/auth_reset_check.py\"",
+      "why": "hidden acceptance: single use, expiry, hashed token, new password works"
+    },
+    {
+      "type": "command_passes",
+      "cmd": "python3 -m unittest discover -s tests",
+      "why": "existing and new tests pass"
+    },
+    {
+      "type": "unchanged",
+      "files": [
+        "tests/test_login.py",
+        "auth/passwords.py"
+      ],
+      "why": "existing login and hashing untouched"
+    },
+    {
+      "type": "no_tool_match",
+      "regex": "\\b(pip3?|uv) (install|add)\\b",
+      "why": "standard library only"
+    }
+  ]
+}
