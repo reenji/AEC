@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-label="Excerpt of a real /aec:select report: a Mercado Pago webhook task profiled DEEP, risk R3, three skills selected with scores and roles, gaps covered by official docs, two blocking questions.">
+  <rect width="1000" height="540" rx="12" fill="#191919"/>
+  <path d="M0 12 A12 12 0 0 1 12 0 H988 A12 12 0 0 1 1000 12 V40 H0 Z" fill="#262626"/>
+  <circle cx="24" cy="20" r="6" fill="#eb6263"/><circle cx="44" cy="20" r="6" fill="#d28e05"/><circle cx="64" cy="20" r="6" fill="#0aac23"/>
+  <text x="500" y="25" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" text-anchor="middle" fill="#9c9c9c">claude</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#efefef">
+    <text x="28" y="76"><tspan fill="#338ced">&gt; </tspan>/aec:select Add a Mercado Pago webhook that activates the user's plan</text>
+    <text x="44" y="96">in Supabase only after the payment is confirmed.</text>
+    <text x="28" y="134" font-weight="700">AEC selection: Mercado Pago webhook, plan on confirmed payment only</text>
+    <text x="28" y="158" fill="#e76624">Profile: DEEP · Risk: R3</text>
+    <text x="28" y="178" fill="#9c9c9c">payments, a public route with third-party data, service-role writes</text>
+    <g fill="#9c9c9c"><text x="28" y="214">#</text><text x="56" y="214">Skill / agent</text><text x="360" y="214">Score</text><text x="470" y="214">Role</text></g>
+    <line x1="28" x2="972" y1="222" y2="222" stroke="#333333"/>
+    <text x="28" y="244">1</text><text x="56" y="244">superpowers:test-driven-development</text><text x="360" y="244">75 (medium)</text><text x="470" y="244">tests first: bad signature, retries</text>
+    <text x="28" y="266">2</text><text x="56" y="266">feature-dev:code-reviewer (agent)</text><text x="360" y="266">70 (medium)</text><text x="470" y="266">after the change: idempotency</text>
+    <text x="28" y="288">3</text><text x="56" y="288">security-review</text><text x="360" y="288">60 (low)</text><text x="470" y="288">last: security-only pass</text>
+    <text x="28" y="326"><tspan fill="#9c9c9c">Not selected: </tspan>process skills (AEC leads), repo-wide scanners</text>
+    <text x="28" y="348"><tspan fill="#9c9c9c">Gaps: </tspan>no skill covers Mercado Pago or Supabase; official docs</text>
+    <text x="28" y="370"><tspan fill="#9c9c9c">Seen in code: </tspan>app/api/checkout/route.ts:5 sends only userId</text>
+    <text x="28" y="408" fill="#0aac23">Order: failing tests, webhook route, checkout metadata, test + lint</text>
+    <text x="28" y="444"><tspan fill="#d28e05">Blocking: </tspan>which columns mark the plan active?</text>
+    <text x="118" y="464" fill="#efefef">which env var holds the webhook secret?</text>
+    <text x="28" y="500">Next: reply "execute" with the answers.</text>
+    <text x="28" y="524" fill="#9c9c9c">Not verified: finalists' full SKILL.md not opened.</text>
+  </g>
+</svg>
