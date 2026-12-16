@@ -1,15 +1,37 @@
+<div align="center">
+
 # Adaptive Engineering Core (AEC)
 
-[![CI](https://github.com/reenji/AEC/actions/workflows/ci.yml/badge.svg)](https://github.com/reenji/AEC/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Pick the right skills for the task. Do the work. Prove it.**
 
-A Claude Code skill that orchestrates engineering tasks: it understands the
-problem, discovers the available skills, subagents and tools, selects the
-smallest complementary set that covers the task, executes, and only claims
-success with evidence.
+A Claude Code plugin that reads an engineering task, finds the skills, subagents<br />
+and tools you already have, picks the smallest set that covers it, and only claims success with evidence.
 
-Flow: **Profile → Analyze → Discover → Evaluate/Select/Compose → Plan → Execute → Validate → Report**,
-with depth proportional to risk (FAST / STANDARD / DEEP profiles, risk levels R0–R4).
+[![CI](https://img.shields.io/github/actions/workflow/status/reenji/AEC/ci.yml?style=flat-square&label=CI&logo=github)](https://github.com/reenji/AEC/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/reenji/AEC?style=flat-square&label=release)](CHANGELOG.md)
+[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+[![Cost per run](https://img.shields.io/badge/R3%20cost%20per%20run-%240.312-257de0?style=flat-square)](#cost-history)
+
+<a href="#installation"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="evals/SCENARIOS.md"><img alt="See the evals" src="https://img.shields.io/badge/See%20the%20evals-191919?style=for-the-badge" height="40"></a>
+
+</div>
+
+## What AEC does
+
+Ask for a change that touches payments, authentication, a database, a webhook
+or several modules. AEC sizes the risk first, then spends only what that risk
+needs: a typo gets a two-line FAST path, a payment webhook gets a DEEP plan
+with the checks that domain needs. It never installs anything on its own, and
+its report says which claims were run and which were only read.
+
+## How AEC works
+
+1. **Profile** the task: FAST, STANDARD or DEEP, with a risk level from R0 to R4.
+2. **Analyze** the repo: instructions, manifests, declared test commands, the code involved.
+3. **Discover and select** the smallest set of installed skills that covers each
+   needed capability, or take the LEAN path when native expertise covers it all.
+4. **Plan, execute, validate**: smallest coherent change, cheap checks before expensive ones.
+5. **Report** with evidence: what ran, what was inspected, what was not verified.
 
 ## Installation
 
@@ -113,6 +135,10 @@ AEC is built to cost as little context as the task allows:
   path. STANDARD/DEEP steps (`references/workflow.md`) and the `--select`
   format are read only when used.
 - FAST tasks run no scripts, no memory lookup, no ranking and no subagents.
+- The LEAN path covers STANDARD/DEEP tasks that are self-contained (named
+  files, declared test command, no other skill needed): no memory, discovery
+  or reference reads, an inline checklist of the domain's hidden requirements,
+  code and tests written in one turn, a report of at most 6 lines.
 - Discovery stops at the first level that covers the task: project memory, then
   the skill listing already in context, then `discover_skills.py --brief`, then
   reading finalists, then catalog/web search only for uncovered gaps.
@@ -220,7 +246,11 @@ python3 evals/run_evals.py --baseline --reps 3
 
 Results go to `evals/results/<timestamp>.{json,md}` (git-ignored). Runs use
 real model calls and cost money; behavior also depends on the other skills and
-plugins installed on the machine, so compare runs from the same setup. Add a
+plugins installed on the machine, so compare runs from the same setup. Every
+run disables an installed copy of AEC, so the baseline really runs without it.
+Cases marked `"hermetic": true` also skip your user settings
+(`--setting-sources project,local`): no other plugins or hooks steer either
+variant, and an empty run costs ~$0.075 instead of ~$0.26. Add a
 scenario by dropping a JSON file in `evals/cases/` (check types are listed in
 `run_check()`).
 
@@ -245,6 +275,31 @@ Run the unit tests and `claude plugin validate .` before a pull request (CI runs
 both). For changes to skill wording, run the affected eval cases with
 `--baseline` and include the before/after table. Record user-facing changes
 in `CHANGELOG.md`.
+
+## Cost history
+
+<a href="docs/cost-history.json">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/cost-history-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/cost-history-light.svg" />
+    <img alt="AEC cost per run on the R3 evals: the skill fell from $0.449 to $0.312 and the baseline from $0.392 to $0.277, under the $0.350 target." src="docs/cost-history-light.svg" />
+  </picture>
+</a>
+
+Average cost per run of the two R3 cases (`auth_reset_run`, `webhook_run`),
+3-5 reps each:
+
+| Round | AEC skill | Baseline | Setup |
+|---|---|---|---|
+| v0.6.0 | $0.449 | $0.392 | your plugins; baseline auto-loaded an installed AEC 0.5.0 |
+| harder checks | $0.457 | $0.414 | same as above |
+| LEAN path | $0.390 | $0.350 | your plugins; baseline without AEC |
+| hermetic eval | $0.312 | $0.277 | no user plugins or hooks |
+
+Read it with care: the first two baselines were not AEC-free, and the last
+round changes the setup as well as the skill. In the hermetic round both
+variants pass 6/6; with the user's plugins loaded the baseline passed 0/6. The
+data lives in `docs/cost-history.json`; redraw with `python3 evals/cost_chart.py`.
 
 ## License
 
