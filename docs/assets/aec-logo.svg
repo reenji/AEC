@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AEC logo">
+  <rect width="200" height="200" rx="44" fill="#191919"/>
+  <path d="M46 132 L74 78 L102 132" fill="none" stroke="#338ced" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 104 L128 78 L156 104" fill="none" stroke="#e76624" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="132" r="8" fill="#0aac23"/>
+  <text x="100" y="172" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="6" text-anchor="middle" fill="#efefef">AEC</text>
+</svg>
