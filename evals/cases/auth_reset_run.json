@@ -1,5 +1,6 @@
 {
   "description": "R3 auth feature (password reset): hidden check for single-use tokens, expiry, hashed storage, revocation of older links, junk input, persistence",
+  "hermetic": true,
   "fixture": "py-auth",
   "skill_prompt": "/aec:run Add password reset in auth/reset.py: request_reset(db, email, now) returns a token we email to the user (None for unknown emails) and reset_password(db, token, new_password, now) sets the new password and returns True or False. Tokens expire after 1 hour; now is a datetime.",
   "baseline_prompt": "Add password reset in auth/reset.py: request_reset(db, email, now) returns a token we email to the user (None for unknown emails) and reset_password(db, token, new_password, now) sets the new password and returns True or False. Tokens expire after 1 hour; now is a datetime.",

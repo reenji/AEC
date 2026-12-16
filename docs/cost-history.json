@@ -1,0 +1,14 @@
+{
+  "metric": "Average cost per run (USD), mean of the R3 cases auth_reset_run and webhook_run",
+  "target": 0.35,
+  "points": [
+    {"date": "2026-12-15", "label": "v0.6.0", "skill": 0.449, "baseline": 0.392,
+     "note": "user environment; the baseline auto-loaded the installed AEC 0.5.0", "results": ["20261215-194219"]},
+    {"date": "2026-12-15", "label": "harder checks", "skill": 0.457, "baseline": 0.414,
+     "note": "user environment; baseline still loaded AEC 0.5.0", "results": ["20261215-195634", "20261215-195946"]},
+    {"date": "2026-12-16", "label": "LEAN path", "skill": 0.390, "baseline": 0.350,
+     "note": "user environment; baseline without AEC", "results": ["20261216-050800"]},
+    {"date": "2026-12-16", "label": "hermetic eval", "skill": 0.312, "baseline": 0.277,
+     "note": "no user plugins or hooks (--setting-sources project,local)", "results": ["20261216-051034", "20261216-051312"]}
+  ]
+}

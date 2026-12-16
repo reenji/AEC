@@ -37,6 +37,18 @@ EVALS = Path(__file__).resolve().parent
 PLUGIN_ROOT = EVALS.parent   # loaded with `claude --plugin-dir` for the skill variant
 
 
+def installed_copies_off() -> list[str]:
+    """`--settings` that disable an installed copy of this plugin, so the baseline runs
+    without it and the skill variant runs only the --plugin-dir copy."""
+    name = json.loads((PLUGIN_ROOT / ".claude-plugin" / "plugin.json").read_text())["name"]
+    try:
+        enabled = json.loads((Path.home() / ".claude" / "settings.json").read_text()).get("enabledPlugins", {})
+    except (OSError, ValueError):
+        return []
+    off = {k: False for k in enabled if k.split("@")[0] == name}
+    return ["--settings", json.dumps({"enabledPlugins": off})] if off else []
+
+
 # ---------------------------------------------------------------- transcript
 def parse_transcript(lines: list[str]) -> dict:
     """Extract tool calls, final text and metadata from stream-json lines."""
@@ -175,6 +187,9 @@ def run_one(case: dict, variant: str, rep: int, args) -> dict:
     repo = prepare_repo(case)
     prompt = case["skill_prompt"] if with_skill else case["baseline_prompt"]
     cmd = [args.claude, "-p", prompt, "--output-format", "stream-json", "--verbose"]
+    # "hermetic": no user settings, so no user plugins, hooks or installed copy of AEC
+    # (cheaper, and nothing else steers either variant); other cases need the user's plugins.
+    cmd += ["--setting-sources", "project,local"] if case.get("hermetic") else installed_copies_off()
     if with_skill:
         cmd += ["--plugin-dir", str(PLUGIN_ROOT)]
     cmd += ["--allowedTools", *case["allowed_tools"]]
