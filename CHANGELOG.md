@@ -2,6 +2,26 @@
 
 All notable changes to this project. Versions follow `.claude-plugin/plugin.json`.
 
+## [0.7.0] - 2026-12-17
+
+### Changed
+- AEC hunts skills instead of picking from what is installed. STANDARD/DEEP
+  tasks are decomposed into sub-problems (goal, files, capabilities,
+  dependencies, done-when); each sub-problem gets its own hunt across project
+  memory, installed skills, `SearchSkills`/`SearchPlugins` and the web, and
+  installed and external candidates compete on the same matrix.
+- Hunted skills are used without installing: their `SKILL.md` is fetched
+  verbatim, trust-reviewed, and its applicable steps go into the subagent
+  brief with the source URL. Their scripts never run; installing stays the
+  user's decision, listed as "worth installing later".
+- Delegation is the default: every independent sub-problem goes to its own
+  subagent with its skill, launched in one turn; the main agent keeps R3/R4
+  and gated actions, integrates, and validates.
+- Selection Report: one row per sub-problem with skill, source, score, who
+  runs it and its done-when, plus the sources hunted.
+- The LEAN path is gone; its domain checklist of hidden requirements moved to
+  the Analyze step. Memory records hunted skills as `hunted:<name>`.
+
 ## [0.6.0] - 2026-12-14
 
 ### Fixed
