@@ -7,7 +7,7 @@
 **Escolha as skills certas para a tarefa. Faça o trabalho. Prove.**
 
 Peça ao Claude Code uma mudança que mexe com pagamentos, autenticação, banco de dados ou vários módulos.<br />
-O AEC mede o risco, escolhe o menor conjunto de skills que você já tem, faz o trabalho e mostra as evidências.
+O AEC mede o risco, divide a tarefa em subproblemas, caça a melhor skill para cada um (instalada ou não), entrega cada parte a um subagente e mostra as evidências.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/reenji/AEC/ci.yml?style=flat-square&label=CI&logo=github)](https://github.com/reenji/AEC/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/reenji/AEC?style=flat-square&label=release)](../../CHANGELOG.md)
@@ -120,8 +120,9 @@ rodaram. [Arquivo do caso](../../evals/cases/missing_runtime_run.json)
 1. **Você pede** uma mudança ao Claude Code, ou roda `/aec:select` para ver o plano antes.
 2. **O AEC classifica a tarefa**: FAST, STANDARD ou DEEP, com um nível de risco de R0 a R4.
 3. **Ele lê o repositório**: instruções, manifests, comandos de teste declarados, o código envolvido.
-4. **Ele seleciona** o menor conjunto de skills instaladas que cobre cada
-   capacidade necessária, ou segue o caminho LEAN quando o conhecimento nativo cobre tudo.
+4. **Ele seleciona** a melhor skill para cada subproblema, caçada nas skills
+   instaladas, em catálogos e na web (skills externas são lidas e revisadas,
+   nunca instaladas), e entrega cada subproblema independente a um subagente.
 5. **Ele executa e valida**: a menor mudança coerente, checagens baratas antes
    das caras, duas tentativas por hipótese antes de replanejar.
 6. **Ele relata com evidências**: o que rodou, o que foi inspecionado, o que não foi verificado.
@@ -131,7 +132,7 @@ rodaram. [Arquivo do caso](../../evals/cases/missing_runtime_run.json)
 | Perfil | Quando | Quanto custa |
 |---|---|---|
 | FAST | 1-2 arquivos, local, reversível, claro | sem scripts, sem memória, relatório de 2-3 linhas |
-| STANDARD | vários arquivos ou módulos, uma dependência nova | caminho LEAN, ou memória e descoberta quando precisa de skills |
+| STANDARD | vários arquivos ou módulos, uma dependência nova | decomposição, caça de skill por subproblema, subagentes em paralelo |
 | DEEP | autenticação, pagamentos, dados e migrations, segurança, infra, concorrência | um plano, checkpoints antes de passos arriscados, checagens do domínio |
 
 Risco R3 ou R4 (sensível ou irreversível) sempre leva a DEEP.
@@ -140,7 +141,7 @@ Risco R3 ou R4 (sensível ou irreversível) sempre leva a DEEP.
 
 | Comando | O que faz |
 |---|---|
-| `/aec:select <task>` | Analisa, descobre e ranqueia skills e imprime um Selection Report. Não muda nada. Responda `execute` para seguir. |
+| `/aec:select <task>` | Analisa, decompõe, caça e ranqueia skills por subproblema e imprime um Selection Report. Não muda nada. Responda `execute` para seguir. |
 | `/aec:run <task>` | Seleciona, depois planeja, executa, valida e relata. |
 | `/aec:inventory [keywords]` | Lista skills e subagentes instalados por origem, origens ilegíveis e linhas com sinal de risco. |
 | `/aec:memory [show\|forget]` | Mostra ou apaga o que o AEC lembra deste repositório. |

@@ -4,10 +4,10 @@
 
 # AEC: Adaptive Engineering Core
 
-**Pick the right skills for the task. Do the work. Prove it.**
+**Hunt the right skill for every part of the task. Split the work. Prove it.**
 
 Ask Claude Code for a change that touches payments, auth, a database or several modules.<br />
-AEC sizes the risk, picks the smallest set of skills you already have, does the work, and shows the evidence.
+AEC sizes the risk, splits the task into sub-problems, hunts the best skill for each one (installed or not), hands them to subagents, and shows the evidence.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/reenji/AEC/ci.yml?style=flat-square&label=CI&logo=github)](https://github.com/reenji/AEC/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/reenji/AEC?style=flat-square&label=release)](CHANGELOG.md)
@@ -117,18 +117,22 @@ run. [Case file](evals/cases/missing_runtime_run.json)
 1. **You ask** Claude Code for a change, or run `/aec:select` to see the plan first.
 2. **AEC profiles the task**: FAST, STANDARD or DEEP, with a risk level from R0 to R4.
 3. **It reads the repository**: instructions, manifests, declared test commands, the code involved.
-4. **It selects** the smallest set of installed skills that covers each needed
-   capability, or takes the LEAN path when native expertise covers it all.
-5. **It executes and validates**: smallest coherent change, cheap checks before
+4. **It decomposes** the task into sub-problems with their own files and checks.
+5. **It hunts** the best skill for each sub-problem in installed skills, skill
+   catalogs and the web; installed and external candidates compete on the same
+   score. External skills are read and trust-reviewed, never installed.
+6. **It dispatches** each independent sub-problem to a subagent with its skill,
+   then integrates the results.
+7. **It validates**: smallest coherent change, cheap checks before
    expensive ones, two attempts per hypothesis before re-planning.
-6. **It reports with evidence**: what ran, what was inspected, what was not verified.
+8. **It reports with evidence**: what ran, what was inspected, what was not verified.
 
 ## What AEC covers
 
 | Profile | When | What it costs |
 |---|---|---|
 | FAST | 1-2 files, local, reversible, clear | no scripts, no memory, a 2-3 line report |
-| STANDARD | several files or modules, a new dependency | LEAN path, or memory and discovery when skills are needed |
+| STANDARD | several files or modules, a new dependency | decomposition, a skill hunt per sub-problem, subagents in parallel |
 | DEEP | auth, payments, data and migrations, security, infra, concurrency | a plan, checkpoints before risky steps, domain checks |
 
 Risk R3 or R4 (sensitive or irreversible) always means DEEP.
@@ -137,7 +141,7 @@ Risk R3 or R4 (sensitive or irreversible) always means DEEP.
 
 | Command | What it does |
 |---|---|
-| `/aec:select <task>` | Analyze, discover and rank skills, print a Selection Report. Changes nothing. Reply `execute` to continue. |
+| `/aec:select <task>` | Analyze, decompose, hunt and rank skills per sub-problem, print a Selection Report. Changes nothing. Reply `execute` to continue. |
 | `/aec:run <task>` | Select, then plan, execute, validate and report. |
 | `/aec:inventory [keywords]` | List installed skills and subagents by source, unreadable sources, and risk-flagged lines. |
 | `/aec:memory [show\|forget]` | Show or clear what AEC remembers about this repository. |

@@ -48,19 +48,19 @@ AEC is built to cost as little context as the task allows:
   path. STANDARD/DEEP steps (`references/workflow.md`) and the `--select`
   format are read only when used.
 - FAST tasks run no scripts, no memory lookup, no ranking and no subagents.
-- The LEAN path covers STANDARD/DEEP tasks that are self-contained (named
-  files, declared test command, no other skill needed): no memory, discovery
-  or reference reads, an inline checklist of the domain's hidden requirements,
-  code and tests written in one turn, a report of at most 6 lines.
-- Discovery stops at the first level that covers the task: project memory, then
-  the skill listing already in context, then `discover_skills.py --brief`, then
-  reading finalists, then catalog/web search only for uncovered gaps.
+- STANDARD/DEEP tasks are split into sub-problems; each one gets a skill hunt
+  across project memory, installed skills (`discover_skills.py --brief`),
+  skill catalogs and the web, all queries in one turn. Installed and external
+  candidates are scored on the same matrix; external ones are read and
+  trust-reviewed, never installed, and their scripts never run.
+- Independent sub-problems go to subagents in parallel, each brief carrying
+  only its scope and the steps of its skill.
 - `--brief` prints one line per skill with flagged lines quoted inline, so the
   agent does not open files to judge them.
 - In DEEP tasks with 3+ finalists, the `aec:skill-scout` agent (Haiku) reads the
   candidates and returns one line each instead of loading them into the main context.
-- Project memory reuses a past selection for the same capabilities while the
-  installed skills are unchanged, skipping discovery.
+- Project memory makes a past pick for the same capabilities a strong
+  candidate in the hunt, so it is not searched for again.
 
 Measured on 2026-11-28 (Claude Code 2.1.332, same machine and plugins, 2 runs
 per scenario unless noted):

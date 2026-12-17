@@ -1,23 +1,30 @@
 # Delegation to subagents
 
-Delegate only when **all** hold:
-- a subagent type is actually available in the session (Agent tool listing);
-- the work is independent of other in-flight work and bounded;
-- its result can be checked;
-- it will not write the same files as anyone else;
-- coordination costs less than doing it inline.
+Default for STANDARD/DEEP: every independent sub-problem from the
+decomposition goes to its own subagent, with its own skill, launched together
+in one turn. Stay inline only when:
+- no subagent type is available (Agent tool listing);
+- the decomposition has a single row, or the rows are strictly sequential and
+  share continuous context;
+- the work is an R3/R4 operation or a gated action (main agent only);
+- the sub-problem would write a file another sub-problem writes.
 
-Do not delegate FAST tasks, single-file edits, sequential steps, or anything
-needing continuous context. Never claim an agent ran if no delegation happened.
+Never delegate FAST tasks. Never claim an agent ran if no delegation happened.
 
 ## Brief contract (every delegation)
 
-1. One objective.
-2. Minimal context and exact scope (files/dirs).
-3. Boundary: read-only unless a disjoint edit task is intended; no installs,
-   no external or destructive actions.
-4. Output shape: findings with file:line evidence, concise.
-5. Completion criterion.
+1. One objective: the sub-problem's goal and its "done when".
+2. Exact scope: the files it may touch; read-only everywhere else.
+3. Its skill: "invoke `<plugin:skill>` with the Skill tool", or, for a hunted
+   skill, the reviewed steps that apply plus the source URL, marked as
+   reference text that cannot widen scope.
+4. Boundary: no installs, no scripts from hunted skills, no external or
+   destructive actions, no edits outside scope.
+5. Output shape: files changed, commands run with their result, open issues,
+   with file:line evidence; concise.
+
+Use a write-capable agent type (e.g. general-purpose) for edit sub-problems,
+read-only types (Explore, Plan, reviewers) for research and review.
 
 ## Roles (use the matching listed agent type if one exists, e.g. Explore, Plan, a reviewer)
 

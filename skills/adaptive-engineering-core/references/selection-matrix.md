@@ -19,7 +19,7 @@ Reject regardless of score when any is true:
 |---|---:|---|---|---|
 | `task_relevance` | 30 | unrelated | covers part of a required capability | directly covers a required capability, concrete workflow |
 | `stack_compatibility` | 20 | conflicts with repo stack/version | generic for the language | matches framework, version, package manager in use |
-| `trust` | 15 | unknown origin, unreviewed scripts | installed, content read, nothing suspicious | official/vendor or project-maintained, scripts reviewed |
+| `trust` | 15 | unknown origin, unreviewed scripts | content read in full (installed or hunted), nothing suspicious | official/vendor or project-maintained, scripts reviewed |
 | `complementarity` | 15 | duplicates a selected skill | partial overlap | adds a capability nothing else covers |
 | `freshness` | 10 | references removed APIs / stale versions | undated but consistent with current docs | version-aware, matches current docs |
 | `context_cost` | 10 | huge, loads many files, heavy tooling | moderate | short, progressive, cheap to run |
